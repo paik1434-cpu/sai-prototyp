@@ -1,18 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BellRing, ChevronRight, ClipboardList, Ear, Home as HomeIcon, MessageCircleQuestion, Moon, Radio, Sparkles, WashingMachine } from 'lucide-react';
+import { BellRing, ClipboardList, Ear, Home as HomeIcon, MessageCircleQuestion, Radio, Sparkles, WashingMachine } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
 import { StepTracker } from '../components/StepTracker';
-import { DbGauge } from '../components/DbGauge';
 import { DayDbChart } from '../components/DayDbChart';
 import { DiscomfortChart } from '../components/DiscomfortChart';
 import { SaiPostResult } from '../components/SaiPostCard';
 import { Toast, useToast } from '../components/Toast';
-import { UnitStage } from '../components/UnitStage';
-import { FacadeStage } from '../components/FacadeStage';
-import { unitRooms } from '../lib/unitData';
-import { DAY_DB, FLOOR_HOURS, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
+import { UNIT_SRC } from '../components/UnitStage';
+import { GlassIntercomHome, rise, spring } from '../components/GlassIntercomHome';
+import { ROOMS, unitRooms } from '../lib/unitData';
+import { DAY_DB, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
 import { useSai } from '../store/useSaiStore';
 import { dbColor } from '../lib/db';
 import type { Complaint, ReplyType, Step } from '../lib/types';
@@ -40,206 +39,93 @@ export default function Intercom() {
 }
 
 function IntercomScreen({ unit }: { unit: string }) {
-  const [tab, setTab] = useState<Tab>(unit === '703' ? 'post' : 'home');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>((['home', 'complaint', 'post', 'log'] as const).find((x) => x === params.get('tab')) ?? 'home');
   const toast = useToast();
   const complaints = useSai((s) => s.complaints);
   // 받는 쪽(위층)은 '전달' 이후의 민원만 본다. 보낸 세대는 알 수 없음
   const mine = unit === '702' ? complaints.find((c) => c.fromUnit === unit && c.building === '7동') : undefined;
   const incoming = complaints.find((c) => c.toUnit === unit && ['delivered', 'replied', 'escalate', 'closed'].includes(c.step));
-  const allSignals = useSai((s) => s.signals);
-  const signals = allSignals.filter((x) => x.to === unit && !x.seen);
   const badge = unit === '802' ? (incoming && incoming.step === 'delivered' ? 1 : 0) : mine && mine.step === 'replied' && !mine.acknowledged ? 1 : 0;
+  const [hourIdx, setHourIdx] = useState(3);
+  const data = unitRooms(unit);
+  const loud = ROOMS.reduce((a, b) => (data[a][hourIdx] >= data[b][hourIdx] ? a : b));
+  const [room, setRoom] = useState<Room>(loud);
 
   const NAV: { id: Tab; label: string; icon: ReactNode }[] = [
-    { id: 'home', label: '홈', icon: <HomeIcon size={34} /> },
-    { id: 'complaint', label: '민원', icon: <ClipboardList size={34} /> },
-    { id: 'post', label: '사이포스트', icon: <MessageCircleQuestion size={34} /> },
-    { id: 'log', label: '기록', icon: <Radio size={34} /> },
+    { id: 'home', label: '홈', icon: <HomeIcon size={28} /> },
+    { id: 'complaint', label: unit === '802' ? '받은 내용' : '민원', icon: <ClipboardList size={28} /> },
+    { id: 'post', label: '사이포스트', icon: <MessageCircleQuestion size={28} /> },
+    { id: 'log', label: '기록', icon: <Radio size={28} /> },
   ];
 
   return (
-    <div className="stage-dark flex h-full text-white">
-      <nav className="flex w-[132px] shrink-0 flex-col items-center gap-3 border-r border-line glass-rail py-7" aria-label="인터폰 메뉴">
-        <span className="brand-grad mb-5 flex h-14 w-14 items-center justify-center rounded-[18px] text-[22px] font-bold text-screen">사이</span>
-        {NAV.map((n) => (
-          <button key={n.id} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
-            className={`relative flex w-[104px] flex-col items-center gap-1.5 rounded-[22px] py-3.5 text-[18px] font-bold transition-colors duration-150 ${tab === n.id ? 'bg-sage text-sage-dark' : 'text-sub hover:bg-card'}`}>
-            {n.icon}{n.label}
-            {n.id === 'complaint' && badge > 0 && <span className="num absolute right-4 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-orange text-[15px] text-screen">{badge}</span>}
-          </button>
-        ))}
-        <span className="mt-auto rounded-full border border-line px-3 py-1.5 text-[15px] text-sub">7동 {unit}</span>
-      </nav>
+    <div className="relative h-full overflow-hidden bg-[#080a12] text-white">
+      {/* 흐린 배경: 우리 집 렌더를 크게 깔아 유리 뒤에 색이 비치게 */}
+      <motion.img src={UNIT_SRC} alt="" aria-hidden initial={{ scale: 2.2, rotate: -5 }} animate={{ scale: 2.6, rotate: 0 }} transition={{ duration: 1.6, ease: 'easeOut' }}
+        className="pointer-events-none absolute left-1/2 top-[10%] w-[1100px] -translate-x-1/2 opacity-70 blur-[44px] saturate-150" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#080a12]/40 via-transparent to-[#080a12]/80" />
 
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between px-10 pb-2 pt-7">
-          <p className="text-[30px] font-bold text-sage">사이 · 우리 집 {unit}호 <span className="ml-2 text-[20px] font-medium text-sub">{UNIT_INFO[unit].persona}</span></p>
-          <p className="flex items-baseline gap-3"><span className="text-[20px] text-sub">12월 3일 수요일</span><span className="num text-[38px] font-bold">22:45</span></p>
-        </header>
-        {signals.length > 0 && tab === 'home' && <SignalBanner unit={unit} text={signals[0].text} at={signals[0].at} />}
-        <Toast msg={toast.msg} />
-        <div className="relative min-h-0 flex-1">
-          <AnimatePresence mode="wait">
-            <motion.main key={tab} className="absolute inset-0 px-10 pb-8 pt-3"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-              {tab === 'home' && <HomeTab unit={unit} mine={mine} incoming={incoming} go={setTab} toast={toast.show} />}
-              {tab === 'complaint' && (unit === '702' && mine ? <ComplaintDown c={mine} toast={toast.show} /> : unit === '802' ? <ComplaintUp c={incoming} toast={toast.show} /> : <NoComplaint />)}
-              {tab === 'post' && <PostTab unit={unit} toast={toast.show} />}
-              {tab === 'log' && <LogTab unit={unit} />}
-            </motion.main>
-          </AnimatePresence>
+      {/* 왼쪽 아이콘 레일 */}
+      <motion.nav {...rise(-2)} aria-label="인터폰 메뉴" className="glass absolute bottom-6 left-6 top-6 z-10 flex w-[112px] flex-col items-center gap-2 rounded-[44px] border border-white/20 py-5">
+        <span className="brand-grad mb-3 flex h-14 w-14 items-center justify-center rounded-[20px] text-[20px] font-bold text-screen">사이</span>
+        {NAV.map((n) => (
+          <motion.button key={n.id} whileTap={{ scale: 0.92 }} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
+            className={`relative flex w-[92px] flex-col items-center gap-1 rounded-[28px] py-3 text-[16px] font-bold ${tab === n.id ? 'text-[#0E0F11]' : 'text-white/75'}`}>
+            {tab === n.id && <motion.span layoutId="rail-pill" transition={spring} className="absolute inset-0 rounded-[28px] bg-white" />}
+            <span className="relative">{n.icon}</span><span className="relative">{n.label}</span>
+            {n.id === 'complaint' && badge > 0 && <span className="num absolute right-2 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-orange text-[15px] text-screen">{badge}</span>}
+          </motion.button>
+        ))}
+        <span className="mt-auto text-center text-[15px] font-bold leading-tight text-white/60">7동<br /><span className="num text-[20px] text-white">{unit}</span></span>
+      </motion.nav>
+
+      {/* 상단: 방 알약 내비 + 시계 */}
+      <header className="absolute left-[156px] right-7 top-6 z-10 flex h-[68px] items-center justify-between">
+        {tab === 'home' ? (
+          <motion.div {...rise(-3)} className="glass flex items-center gap-1 rounded-full border border-white/20 p-1.5" role="tablist" aria-label="방">
+            {ROOMS.map((r) => {
+              const v = data[r][hourIdx];
+              return (
+                <motion.button key={r} whileTap={{ scale: 0.94 }} role="tab" aria-selected={room === r} onClick={() => setRoom(r)}
+                  className={`relative flex items-center gap-2 rounded-full px-5 py-2.5 text-[21px] font-bold ${room === r ? 'text-[#0E0F11]' : 'text-white/80'}`}>
+                  {room === r && <motion.span layoutId="room-pill" transition={spring} className="absolute inset-0 rounded-full bg-white" />}
+                  <span className="relative">{ROOM_LABEL[r]}</span><span className="num relative text-[18px]" style={{ color: dbColor(v) }}>{v}</span>
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        ) : (
+          <p className="text-[28px] font-bold">{{ complaint: unit === '802' ? '받은 내용 · 배려 답장' : '층간소음 민원', post: '사이포스트', log: '우리 집 기록', home: '' }[tab]}</p>
+        )}
+        <div className="glass flex items-center gap-4 rounded-full border border-white/20 px-6 py-2.5">
+          <span className="text-[18px] text-white/70">우리 집 {unit}호 · {UNIT_INFO[unit].role}</span>
+          <span className="text-[18px] text-white/60">12월 3일 수</span>
+          <span className="num text-[30px] font-bold leading-none">22:45</span>
         </div>
-      </div>
+      </header>
+
+      <Toast msg={toast.msg} />
+      {/* 큰 유리 패널 */}
+      <motion.section initial={{ opacity: 0, y: 40, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...spring, delay: 0.05 }}
+        className="glass absolute bottom-6 left-[156px] right-7 top-[112px] overflow-hidden rounded-[48px] border border-white/25 p-5 [backdrop-filter:blur(40px)_saturate(180%)]">
+        <AnimatePresence mode="wait">
+          <motion.main key={tab} className={`absolute inset-0 ${tab === 'home' ? 'p-5' : 'p-7'}`}
+            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
+            {tab === 'home' && <GlassIntercomHome unit={unit} room={room} setRoom={setRoom} hourIdx={hourIdx} setHourIdx={setHourIdx} mine={mine} incoming={incoming} go={setTab} toast={toast.show} />}
+            {tab === 'complaint' && (unit === '702' && mine ? <ComplaintDown c={mine} toast={toast.show} /> : unit === '802' ? <ComplaintUp c={incoming} toast={toast.show} /> : <NoComplaint />)}
+            {tab === 'post' && <PostTab unit={unit} toast={toast.show} />}
+            {tab === 'log' && <LogTab unit={unit} />}
+          </motion.main>
+        </AnimatePresence>
+      </motion.section>
     </div>
   );
 }
 
 function Card({ children, className = '', tone = 'base' }: { children: ReactNode; className?: string; tone?: 'base' | 'warm' | 'alert' }) {
-  const tones = { base: 'glass border-line', warm: 'glass glass-warm border-line', alert: 'glass glass-alert border-orange/70' };
-  return <section className={`rounded-[28px] border ${tones[tone]} ${className}`}>{children}</section>;
-}
-
-function SignalBanner({ unit, text, at }: { unit: string; text: string; at: string }) {
-  const seen = useSai((s) => s.markSignalsSeen);
-  return (
-    <div className="mx-10 mt-1 flex items-center justify-between rounded-[22px] border border-lavender/60 glass glass-lav px-6 py-3">
-      <p className="flex items-center gap-3 text-[24px]"><Moon className="text-lavender" size={28} /> 아랫집이 <b className="text-lavender">‘{text}’</b> 신호를 보냈어요 <span className="num text-[18px] text-sub">{at}</span></p>
-      <button onClick={() => seen(unit)} className="rounded-full bg-lavender px-6 py-2.5 text-[22px] font-bold text-screen">확인했어요</button>
-    </div>
-  );
-}
-
-/* ---------------- 홈: 우리 집 소리 지도 (3D) ---------------- */
-function HomeTab({ unit, mine, incoming, go, toast }: { unit: string; mine?: Complaint; incoming?: Complaint; go: (t: Tab) => void; toast: (m: string) => void }) {
-  const [hourIdx, setHourIdx] = useState(3);
-  const data = unitRooms(unit);
-  const rooms = Object.keys(data) as Room[];
-  const dbs = Object.fromEntries(rooms.map((r) => [r, data[r][hourIdx]])) as Record<Room, number>;
-  const loudest = rooms.reduce((a, b) => (dbs[a] >= dbs[b] ? a : b));
-  const [room, setRoom] = useState<Room>(loudest);
-  const [scene, setScene] = useState<'building' | 'home'>('home');
-  const [picked, setPicked] = useState<string | null>(null);
-  const mode = unit === '802' ? 'upstairs' : unit === '702' ? 'downstairs' : 'neighbor';
-  return (
-    <div className="flex h-full gap-6">
-      <Card className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex items-start justify-between px-8 pt-6">
-          <div>
-            <p className="text-[20px] font-bold text-sub">{mode === 'upstairs' ? '우리 집에서 난 소리' : '우리 집에 들린 소리'}</p>
-            <h1 className="text-[40px] font-bold leading-tight">
-              {ROOM_LABEL[room]} <span className="num" style={{ color: dbColor(dbs[room]) }}>{dbs[room]}dB</span>
-              <span className="ml-3 text-[24px] font-medium text-sub">{FLOOR_HOURS[hourIdx]}시 최고</span>
-            </h1>
-          </div>
-          <div className="flex rounded-full border border-line bg-well p-1 text-[18px] font-bold" role="tablist">
-            {([['building', '우리 동'], ['home', '우리 집']] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={scene === k} onClick={() => setScene(k)}
-                className={`rounded-full px-5 py-1.5 ${scene === k ? 'bg-white text-screen' : 'text-sub'}`}>{l}</button>
-            ))}
-          </div>
-        </div>
-        <div className="relative min-h-0 flex-1">
-          {scene === 'home'
-            ? (
-              <div className="flex h-full items-center px-4">
-                <UnitStage unit={unit} hourIdx={hourIdx} room={room} onRoom={setRoom}
-                  chip={mode === 'downstairs' ? '위쪽 72%' : mode === 'neighbor' ? '위쪽 54% · 옆쪽 31%' : undefined} />
-              </div>
-            )
-            : (
-              <>
-                <div className="absolute inset-x-[22%] inset-y-0 overflow-hidden">
-                  <FacadeStage hourIdx={hourIdx} selected={picked} onSelect={setPicked} mine={unit} zoom={6}
-                    interactive={(u) => u === unit} onOpen={() => { setScene('home'); setPicked(null); }} />
-                </div>
-                <p className="pointer-events-none absolute left-6 top-1 max-w-[280px] text-[16px] text-sub">
-                  보라색이 우리 집이에요. 누르면 줌인해요. 이웃 집은 층 평균 소리 크기만 보여요.
-                </p>
-              </>
-            )}
-        </div>
-        <div className="flex items-center gap-2 border-t border-line px-6 py-4" role="radiogroup" aria-label="시간대">
-          {FLOOR_HOURS.map((h, i) => (
-            <button key={h} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)}
-              className={`num flex-1 rounded-[16px] py-2.5 text-[22px] font-bold ${i === hourIdx ? 'bg-white text-screen' : 'bg-well text-sub'}`}>
-              {h}시
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <div className="flex w-[380px] shrink-0 flex-col gap-5">
-        <Card className="flex flex-col items-center px-4 pb-3 pt-4">
-          <DbGauge db={32} size={250} label="지금 우리 집" />
-          <p className="-mt-1 text-center text-[16px] text-sub">소리는 저장하지 않고 크기(dB)만 기록해요</p>
-        </Card>
-        {unit === '702' && mine && <DownSummary c={mine} go={go} toast={toast} />}
-        {unit === '802' && <UpSummary c={incoming} go={go} />}
-        {unit === '703' && <NeighborSummary go={go} />}
-      </div>
-    </div>
-  );
-}
-
-function DownSummary({ c, go, toast }: { c: Complaint; go: (t: Tab) => void; toast: (m: string) => void }) {
-  const send = useSai((s) => s.sendSignal);
-  return (
-    <>
-      <Card className="p-6" tone={c.step === 'replied' && !c.acknowledged ? 'alert' : 'base'}>
-        <button onClick={() => go('complaint')} className="w-full text-left">
-          <p className="flex items-center justify-between text-[18px] font-bold text-sub">층간소음 민원 진행 <ChevronRight size={24} /></p>
-          <p className="mt-1 text-[28px] font-bold leading-tight">{TITLE[c.step]}</p>
-          <div className="mt-4"><StepTracker complaint={c} size="sm" /></div>
-        </button>
-      </Card>
-      <Card className="flex flex-1 flex-col p-6" tone="warm">
-        <p className="text-[18px] font-bold text-lavender">배려 신호 · 배려등</p>
-        <p className="mt-1 text-[24px] font-bold leading-snug">지금 위층에 ‘잠시 조용히’를 부드럽게 알려요</p>
-        <button onClick={() => toast(send('702', '잠시 조용히 부탁해요') ? '신호를 보냈어요 · 익명으로 전해져요' : '위층이 확인하면 다시 보낼 수 있어요')}
-          className="mt-auto rounded-full bg-lavender py-4 text-[24px] font-bold text-screen">신호 보내기</button>
-      </Card>
-    </>
-  );
-}
-
-function UpSummary({ c, go }: { c?: Complaint; go: (t: Tab) => void }) {
-  const waiting = c && c.step === 'delivered';
-  return (
-    <>
-      <Card className="p-6" tone={waiting ? 'alert' : 'base'}>
-        <button onClick={() => go('complaint')} className="w-full text-left">
-          <p className="flex items-center justify-between text-[18px] font-bold text-sub">받은 내용 <ChevronRight size={24} /></p>
-          {c ? (
-            <>
-              <p className="mt-1 text-[26px] font-bold leading-tight">{waiting ? '아랫집에서 불편했던 시간을 알려 왔어요' : '배려 답장을 보냈어요'}</p>
-              <p className="num mt-2 text-[24px] font-bold text-orange">{c.timeRange}</p>
-            </>
-          ) : <p className="mt-1 text-[24px] font-bold">받은 내용이 없어요</p>}
-        </button>
-      </Card>
-      <Card className="flex flex-1 flex-col p-6">
-        <p className="text-[18px] font-bold text-sub">오늘의 기록</p>
-        <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-          {[['34', '평균 dB', '#fff'], ['58', '최고 · 21시', '#FF8A3D'], ['2', '큰 소리', '#F7B98F']].map(([v, l, col]) => (
-            <div key={l} className="rounded-[18px] bg-well py-3"><p className="num text-[34px] font-bold" style={{ color: col }}>{v}</p><p className="text-[15px] text-sub">{l}</p></div>
-          ))}
-        </div>
-        <p className="mt-auto text-[18px] text-sub">21시 거실에서 쿵쿵 소리가 컸어요</p>
-      </Card>
-    </>
-  );
-}
-
-function NeighborSummary({ go }: { go: (t: Tab) => void }) {
-  const post = useSai((s) => s.saiPosts[0]);
-  return (
-    <Card className="flex flex-1 flex-col p-6" tone="warm">
-      <p className="text-[18px] font-bold text-lavender">사이포스트 · 같은 소리 확인</p>
-      <p className="mt-2 text-[28px] font-bold leading-snug"><span className="num">{post.at}</span>쯤 {post.sound}, 같은 시간에 들으셨나요?</p>
-      <div className="mt-4"><SaiPostResult post={post} size={17} /></div>
-      <button onClick={() => go('post')} className="mt-auto rounded-full bg-sage py-4 text-[24px] font-bold text-sage-dark">응답하러 가기</button>
-    </Card>
-  );
+  const tones = { base: 'bg-white/[0.07] border-white/15', warm: 'glass-warm border-white/15', alert: 'glass-alert border-orange/70' };
+  return <section className={`rounded-[32px] border ${tones[tone]} ${className}`}>{children}</section>;
 }
 
 /* ---------------- (A) 702 아랫집 · 민원 진행 ---------------- */
