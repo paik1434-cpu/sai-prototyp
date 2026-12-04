@@ -118,3 +118,7 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - **2D 아이콘**: 피그마 파일 페이지 ‘아이콘 2D’(id 1076:2)에서 그린 17종 → `public/icons2d/*.svg`. `icon3d()` 이름은 그대로지만 2D SVG를 가리켜요. 3D PNG는 삭제.
 - **렉 최적화**: 큰 레이어의 움직이는 `filter: blur/brightness`를 전부 제거 → 고정 흐림 + 투명도 막(오버레이)으로 교체(FacadeStage, Showcase, Launcher, ReportFlow).
 - **실사 렌더**: `blender/scenes_cy.blend`(Cycles, BlenderKit PBR 재질). `bash blender/render_all.sh` = WINDOW→LOBBY→HOME 이미지 시퀀스(크래시 나도 이어서), `blender -b --python blender/encode.py -- <폴더> <mp4> 30` 으로 영상화. GPU 메모리 6GB라 OptiX 디노이즈 대신 OIDN, 텍스처 1024 제한.
+- **기기는 2개만**: 키오스크 · 우리 집(702) 인터폰. 802·703 제거(인터폰 주소는 무엇이든 702로 열림). 위층 역할은 인터폰 ‘보낸 민원’의 시연 버튼(관리사무소 전달 · 위층 답장 받기)으로 대신해요.
+- **다른 컴퓨터 오류 대책**: 저장 키 `sai-shared-state-v3` + 형식 검사(`store/sync.ts`), 오류 화면 `components/ErrorBoundary.tsx`(처음 상태로 다시 열기), 구형 사파리용 정규식 수정.
+- **가벼운 모드** `lib/lite.ts`: 저사양 자동 감지(코어·메모리·실측 프레임) → `html.flat` + 움직임 줄임. `?lite=1` / `?lite=0`.
+- 로딩: 화면별 코드 분리(lazy), 상담 목록 `lib/counsel.ts` 분리로 키오스크·인터폰이 three.js 안 받음, 이미지 webp.
