@@ -7,6 +7,8 @@ const REPLY_TEXT: Record<ReplyType, string> = {
   careful: '22시 이후엔 조심할게요. 알려 주셔서 고마워요.',
   notMe: '그 시간엔 집에 없었어요. 다른 곳의 소리일 수도 있어요.',
   askMore: '다른 시간도 알려 주시면 더 조심할게요.',
+  sorry: '불편을 드려 정말 죄송해요. 앞으로 더 조심할게요.',
+  custom: '',
 };
 
 export const nowLabel = () => {
@@ -19,7 +21,8 @@ interface Actions {
   submitComplaint: (c: Pick<Complaint, 'direction' | 'timeSlot' | 'timeRange' | 'soundType' | 'message'>, fromUnit: string) => string;
   review: (id: string, toUnit: string) => void;
   deliver: (id: string) => void;
-  reply: (id: string, type: ReplyType) => void;
+  reply: (id: string, type: ReplyType, text?: string) => void;
+  proposeCareTime: (label: string, range: string, purpose: string, unit: string) => void;
   acknowledge: (id: string) => void;
   skip72h: (id: string) => void;
   close: (id: string) => void;
@@ -67,8 +70,10 @@ export const useSai = create<Store>((set, get) => {
     },
     review: (id, toUnit) => patchComplaint(id, (c) => ({ ...toStep(c, 'reviewed', '관리사무소'), toUnit })),
     deliver: (id) => patchComplaint(id, (c) => toStep(c, 'delivered', '관리사무소')),
-    reply: (id, type) =>
-      patchComplaint(id, (c) => ({ ...toStep(c, 'replied', '위층'), reply: { type, text: REPLY_TEXT[type], at: '12/3 22:41' } })),
+    reply: (id, type, text) =>
+      patchComplaint(id, (c) => ({ ...toStep(c, 'replied', '위층'), reply: { type, text: text || REPLY_TEXT[type], at: '12/3 22:41' } })),
+    proposeCareTime: (label, range, purpose, unit) =>
+      commit((s) => ({ careTimes: [...s.careTimes, { id: `C-${s.careTimes.length + 1}`, label, range, purpose, count: 1, joinedBy: [unit] }] })),
     acknowledge: (id) => patchComplaint(id, (c) => ({ ...c, acknowledged: true })),
     skip72h: (id) => patchComplaint(id, (c) => (c.step === 'delivered' ? toStep(c, 'escalate', '관리사무소') : c)),
     close: (id) => patchComplaint(id, (c) => toStep(c, 'closed', '관리사무소')),

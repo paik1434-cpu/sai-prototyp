@@ -14,8 +14,8 @@ const href = (p: string) => `${location.pathname}#${p}`;
 const ease = [0.22, 1, 0.36, 1] as const;
 /** 유리 타일이 차례로 떠오르는 등장 */
 const rise = (i: number) => ({
-  initial: { opacity: 0, y: 50, scale: 0.96, filter: 'blur(14px)' },
-  animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
+  initial: { opacity: 0, y: 50, scale: 0.96 },
+  animate: { opacity: 1, y: 0, scale: 1 },
   transition: { duration: 1.1, ease, delay: 1.1 + i * 0.09 },
 });
 
@@ -24,7 +24,7 @@ export default function Launcher() {
   const c = useComplaint();
   const i = c ? stepIndex(c.step) : -1;
   const steps = [
-    ['신고', '/kiosk', '1F 키오스크에서 밤 · 발걸음 · 위층으로 익명 접수', i >= 0],
+    ['신고', '/intercom/702?tab=complaint&report=1', '702 인터폰에서 밤 · 발걸음 · 위층으로 익명 접수', i >= 0],
     ['확인', '/intercom/802', '관리사무소가 확인하고 위층 802로 전달', i >= 2],
     ['답장', '/intercom/802', '802 인터폰에서 ‘조심할게요’', c?.step === 'replied' || c?.step === 'closed'],
     ['확인', '/intercom/702', '702 인터폰에 답장 카드가 도착', !!c?.acknowledged],
@@ -41,9 +41,10 @@ export default function Launcher() {
       onPointerMove={(e) => { mx.set(e.clientX / innerWidth - 0.5); my.set(e.clientY / innerHeight - 0.5); }}>
       {/* 블렌더 거실 렌더: 천천히 다가가는 카메라 */}
       <motion.div className="pointer-events-none fixed inset-[-4%]" style={{ x: bgX, y: bgY }}>
-        <motion.img src={LIVING_SRC} alt="" aria-hidden className="h-full w-full object-cover"
-          initial={{ scale: 1.35, filter: 'blur(24px) brightness(0.3)' }} animate={{ scale: 1.05, filter: 'blur(3px) brightness(0.72)' }}
-          transition={{ duration: 3.2, ease }} />
+        {/* 흐림은 고정값(한 번만 그림), 움직임은 transform만 — 밝기 변화는 위의 검은 막 투명도로 */}
+        <motion.img src={LIVING_SRC} alt="" aria-hidden className="h-full w-full object-cover blur-[3px] will-change-transform"
+          initial={{ scale: 1.35 }} animate={{ scale: 1.05 }} transition={{ duration: 3.2, ease }} />
+        <motion.div className="absolute inset-0 bg-[#07080d]" initial={{ opacity: 0.85 }} animate={{ opacity: 0.3 }} transition={{ duration: 3.2, ease }} />
       </motion.div>
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,transparent_30%,#07080d_95%)]" />
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#07080d]/30 via-transparent to-[#07080d]/80" />
@@ -51,7 +52,7 @@ export default function Launcher() {
       {/* 여는 장면: 로고 → 제목 */}
       <motion.div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-[#07080d]"
         initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 0.9, duration: 0.8, ease }}>
-        <motion.div initial={{ scale: 0.6, opacity: 0, filter: 'blur(20px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease }}>
+        <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8, ease }}>
           <SaiMark size={120} />
         </motion.div>
       </motion.div>
@@ -70,10 +71,10 @@ export default function Launcher() {
           <motion.p {...rise(1)} className="text-[16px] font-bold tracking-[0.2em] text-white/60">4조 UX 프로토타입 · 층간소음 소통 서비스</motion.p>
           <h1 className="mt-4 text-[46px] font-bold leading-[1.08] md:text-[84px]">
             {['마주치지 않아도,'].map((w) => (
-              <motion.span key={w} className="block" initial={{ opacity: 0, y: 40, filter: 'blur(16px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 1.2, ease, delay: 1.0 }}>{w}</motion.span>
+              <motion.span key={w} className="block" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: 1.0 }}>{w}</motion.span>
             ))}
             <motion.span className="sheen block bg-clip-text text-transparent" style={{ backgroundImage: PINK }}
-              initial={{ opacity: 0, y: 40, filter: 'blur(16px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 1.2, ease, delay: 1.2 }}>전해지고 보이게.</motion.span>
+              initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: 1.2 }}>전해지고 보이게.</motion.span>
           </h1>
           <motion.p {...rise(3)} className="mx-auto mt-5 max-w-[620px] text-[17px] leading-relaxed text-white/70 md:text-[19px]">
             소리의 크기(dB)만 남기고, 마음은 인터폰으로 전해요. 기기마다 새 탭으로 열면 상태가 실시간으로 이어져요.
@@ -91,7 +92,7 @@ export default function Launcher() {
               <Badge icon={<Building2 size={18} />} text="공용 · 1080 × 1620" />
               <div className="absolute inset-x-6 bottom-6">
                 <p className="text-[30px] font-bold leading-tight">1F 엘리베이터 키오스크</p>
-                <p className="mt-2 text-[16px] text-white/70">엘리베이터 홀을 걸어 키오스크 화면 속으로 들어가요</p>
+                <p className="mt-2 text-[16px] text-white/70">우리 동 소리 커뮤니티 · 층별 오늘 데시벨 · 사이포스트 · 배려시간</p>
                 <Open to="/show/kiosk?frame=0" />
               </div>
             </Tile>

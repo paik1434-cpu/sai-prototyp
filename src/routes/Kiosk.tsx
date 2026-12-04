@@ -1,19 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
 import { FacadeStage } from '../components/FacadeStage';
 import { GlassUnitView } from '../components/GlassUnitView';
 import { GlassDock } from '../components/GlassDock';
-import { ReportFlow, icon3d } from '../components/ReportFlow';
+import { icon3d } from '../components/ReportFlow';
 import { SaiMark } from '../components/SaiLogo';
 import { useBackHandler } from '../lib/nav';
 import { play } from '../lib/sfx';
-import { PanelScreen } from './Panel';
+import { CareSheet, CounselSheet, FloorSheet, PostSheet } from '../components/KioskSheets';
 import { FLOOR_HOURS } from '../store/mock';
 
-type Sheet = null | 'panel';
+type Sheet = null | 'floor' | 'post' | 'care' | 'counsel';
 
 /** 1F 엘리베이터 키오스크 — 블렌더 렌더 아파트 → 호수 줌인 → 그 집의 시간대별 dB · 사이포스트 */
 export default function Kiosk() {
@@ -29,9 +28,7 @@ function KioskScreen() {
   const [qs] = useSearchParams();
   const [sel, setSel] = useState<string | null>(qs.get('unit'));
   const [open, setOpen] = useState<string | null>(qs.get('unit')); // 줌인이 끝나 집 화면이 열린 호수
-  const [sheet, setSheet] = useState<Sheet>(null);
-  const [report, setReport] = useState(qs.get('report') === '1');
-  useBackHandler(report, () => setReport(false));
+  const [sheet, setSheet] = useState<Sheet>((qs.get('sheet') as Sheet) || null);
   const back = () => { setOpen(null); setSel(null); };
   // 시연: 주소에 ?auto=702 를 붙이면 1.5초 뒤 저절로 그 창을 눌러 줌인 → 집 안으로 들어가요
   useEffect(() => { const u = qs.get('auto'); if (!u) return; const id = setTimeout(() => { play('zoom'); setSel(u); }, 1500); return () => clearTimeout(id); }, [qs]);
@@ -84,30 +81,24 @@ function KioskScreen() {
       <div className="absolute inset-x-0 bottom-12 z-20 flex justify-center">
         <GlassDock items={[
           { id: 'home', label: '우리 동', icon: <D n="map" />, active: !open, onClick: back },
-          { id: 'report', label: '소음 신고', icon: <D n="report" />, onClick: () => setReport(true) },
-          { id: 'post', label: '사이포스트', icon: <D n="post" />, onClick: () => setSheet('panel') },
-          { id: 'care', label: '배려시간', icon: <D n="care" />, onClick: () => setSheet('panel') },
-          { id: 'counsel', label: '상담 안내', icon: <D n="counsel" />, onClick: () => setSheet('panel') },
+          { id: 'floor', label: '오늘 층별', icon: <D n="status" />, onClick: () => setSheet('floor') },
+          { id: 'post', label: '사이포스트', icon: <D n="post" />, onClick: () => setSheet('post') },
+          { id: 'care', label: '배려시간', icon: <D n="care" />, onClick: () => setSheet('care') },
+          { id: 'counsel', label: '상담 안내', icon: <D n="counsel" />, onClick: () => setSheet('counsel') },
         ]} />
       </div>
 
-      <AnimatePresence>{report && <ReportFlow onClose={() => setReport(false)} />}</AnimatePresence>
 
       <AnimatePresence>
-        {sheet && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <motion.div initial={{ scale: 0.92, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="relative overflow-hidden rounded-[44px] border border-white/20 bg-[#0E0F11]" style={{ width: 448 * 2, height: 668 * 2 }}>
-              <div style={{ width: 448, height: 668, transform: 'scale(2)', transformOrigin: 'top left' }}><PanelScreen /></div>
-              <button data-sfx="back" onClick={() => setSheet(null)} aria-label="닫기" className="glass absolute right-5 top-5 flex h-14 w-14 items-center justify-center rounded-full"><X size={30} /></button>
-            </motion.div>
-          </motion.div>
-        )}
+        {sheet === 'floor' && <FloorSheet key="floor" onClose={() => setSheet(null)} onPost={() => setSheet('post')} />}
+        {sheet === 'post' && <PostSheet key="post" onClose={() => setSheet(null)} />}
+        {sheet === 'care' && <CareSheet key="care" onClose={() => setSheet(null)} />}
+        {sheet === 'counsel' && <CounselSheet key="counsel" onClose={() => setSheet(null)} />}
       </AnimatePresence>
     </div>
   );
 }
 
 function D({ n }: { n: string }) {
-  return <img src={icon3d(n)} alt="" draggable={false} className="pointer-events-none h-[82%] w-[82%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)]" />;
+  return <img src={icon3d(n)} alt="" draggable={false} className="pointer-events-none h-[70%] w-[70%] object-contain" />;
 }

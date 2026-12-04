@@ -39,6 +39,16 @@ export const initialState = (): SharedState => ({
       ],
       reply: { type: 'careful', text: '늦은 시간엔 의자 소리를 조심할게요.', at: '12/2 19:30' },
     },
+    {
+      id: 'A-1202-03', building: '7동', fromUnit: '602', toUnit: '702',
+      direction: 'up', timeSlot: 'evening', timeRange: '그제 20:00 – 21:00', soundType: 'furniture',
+      message: '그제 저녁 20:00–21:00쯤, 의자를 끄는 소리가 들려 쉬기 어려웠어요. 확인 부탁드려요.',
+      step: 'delivered', history: [
+        { step: 'received', at: '12/2 21:05', by: '입주민' },
+        { step: 'reviewed', at: '12/3 09:20', by: '관리사무소' },
+        { step: 'delivered', at: '12/3 09:22', by: '관리사무소' },
+      ],
+    },
   ],
   saiPosts: [
     { id: 'P-01', at: '21:40', sound: '쿵 소리', where: '7동 · 2호 라인', responses: { heard: 2, me: 1, unsure: 0 }, answeredBy: [] },

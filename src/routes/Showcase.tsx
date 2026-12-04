@@ -27,16 +27,17 @@ export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
     <div className="fixed inset-0 overflow-hidden bg-black" onClick={() => !ui && done()}>
       {/* 블렌더 영상 → 끝나면 흐린 배경 */}
       <motion.video ref={vid} src={s.video} poster={s.poster} autoPlay muted playsInline onEnded={done} onError={done}
-        className="absolute inset-0 h-full w-full object-cover"
-        animate={ui ? { filter: 'blur(28px) brightness(0.45) saturate(1.2)', scale: 1.08 } : { filter: 'blur(0px) brightness(1) saturate(1)', scale: 1 }}
-        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
+        className="absolute inset-0 h-full w-full object-cover will-change-transform"
+        animate={{ scale: ui ? 1.06 : 1 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
+      {/* 영상 위에 어둠 막만 올려요 (움직이는 흐림 필터는 버벅임의 주범이라 빼요) */}
+      <motion.div className="pointer-events-none absolute inset-0 bg-[#06070c]" initial={false} animate={{ opacity: ui ? 0.72 : 0 }} transition={{ duration: 1.2 }} />
       {/* 영화 같은 위·아래 띠 + 장소 자막 */}
       <AnimatePresence>
         {!ui && (
           <motion.div key="cine" className="pointer-events-none absolute inset-0" exit={{ opacity: 0, transition: { duration: 0.4 } }}>
             <motion.div className="absolute inset-x-0 top-0 bg-black" initial={{ height: '14vh' }} animate={{ height: '7vh' }} transition={{ duration: 1.6, ease: 'easeOut' }} />
             <motion.div className="absolute inset-x-0 bottom-0 bg-black" initial={{ height: '14vh' }} animate={{ height: '7vh' }} transition={{ duration: 1.6, ease: 'easeOut' }} />
-            <motion.div className="absolute bottom-[11vh] left-[5vw] text-white" initial={{ opacity: 0, x: -30, filter: 'blur(10px)' }} animate={{ opacity: [0, 1, 1, 0], x: 0, filter: 'blur(0px)' }}
+            <motion.div className="absolute bottom-[11vh] left-[5vw] text-white" initial={{ opacity: 0, x: -30 }} animate={{ opacity: [0, 1, 1, 0], x: 0 }}
               transition={{ duration: 3.6, times: [0, 0.2, 0.75, 1], delay: 0.4 }}>
               <p className="text-[clamp(14px,1.3vw,22px)] font-bold tracking-[0.3em] text-white/60">{s.place}</p>
               <p className="mt-2 text-[clamp(28px,3.4vw,60px)] font-bold">{s.title}</p>
@@ -48,7 +49,7 @@ export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
 
       {/* 실제 UI: 영상 속 화면 자리에서 커져 나오며 선명해져요 */}
       {ui && (
-        <motion.div className="show-ui absolute inset-0" initial={{ opacity: 0, scale: 0.96, filter: 'blur(12px) brightness(1.6)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' }}
+        <motion.div className="show-ui absolute inset-0" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
           {kind === 'kiosk' ? <Kiosk /> : <Intercom />}
         </motion.div>

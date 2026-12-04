@@ -13,11 +13,13 @@ export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_night.jpg`;
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
  * selected 가 정해지면 확대가 진행되고, 끝나면 onOpen(unit)이 불려요.
  */
-export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit }: {
+export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true }: {
   hourIdx: number; selected: string | null; onSelect: (u: string | null) => void; onOpen: (u: string) => void;
   mine?: string; interactive?: (u: string) => boolean; zoom?: number;
   /** 건물(지붕~로비)이 들어갈 화면 세로 범위(0~1). 주면 건물 전체가 보이게 맞추고 양옆은 흐린 렌더로 채워요 */
   fit?: [number, number];
+  /** 층별 dB 배지 표시 */
+  labels?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 1000, h: 1500 });
@@ -48,20 +50,19 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   return (
     <div ref={box} data-dim={`${dim.w}x${dim.h}`} className="absolute inset-0 overflow-hidden bg-[#0a0b12]" style={{ perspective: 1400 }}>
       {fit && (
-        <motion.img src={FACADE_SRC} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-[28px] saturate-150"
+        <motion.img src={FACADE_SRC} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-[28px] saturate-150 will-change-transform"
           animate={selected ? { scale: 1.6, opacity: 0.4 } : { x: [0, 14, 0], y: [0, 8, 0] }}
           transition={selected ? { duration: 1.05 } : { duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
       )}
       {fit && <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,transparent,#080a12cc)]" />}
       <motion.div
-        className="absolute" style={{ left, top, width: iw, height: ih, transformOrigin: `${ox - left}px ${oy - top}px`, transformPerspective: 1400 }}
+        className="absolute will-change-transform" style={{ left, top, width: iw, height: ih, transformOrigin: `${ox - left}px ${oy - top}px`, transformPerspective: 1400 }}
         // 카메라가 사선으로 돌아 들어가다가 마지막에 그 창을 정면으로 마주 보며 통과해요
         animate={sel
           ? { scale: zoom, x: dim.w / 2 - ox, y: dim.h * 0.36 - oy,
-              rotateY: [0, (sel[0] < 0.5 ? 1 : -1) * 30, (sel[0] < 0.5 ? 1 : -1) * 12, 0], rotateX: [0, 16, 8, 0], rotateZ: [0, sel[0] < 0.5 ? -2 : 2, 0, 0],
-              filter: ['blur(0px) brightness(1)', 'blur(0px) brightness(1.05)', 'blur(10px) brightness(1.9)'] }
-          : { scale: 1, x: 0, y: 0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: 'blur(0px) brightness(1)' }}
-        transition={{ duration: 1.8, ease: [0.4, 0, 0.25, 1], filter: { duration: 1.8, times: [0, 0.7, 1], ease: 'easeIn' },
+              rotateY: [0, (sel[0] < 0.5 ? 1 : -1) * 30, (sel[0] < 0.5 ? 1 : -1) * 12, 0], rotateX: [0, 16, 8, 0], rotateZ: [0, sel[0] < 0.5 ? -2 : 2, 0, 0] }
+          : { scale: 1, x: 0, y: 0, rotateY: 0, rotateX: 0, rotateZ: 0 }}
+        transition={{ duration: 1.8, ease: [0.4, 0, 0.25, 1],
           rotateY: { duration: 1.8, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }, rotateX: { duration: 1.8, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }, rotateZ: { duration: 1.8, times: [0, 0.4, 0.8, 1] } }}
       >
         <motion.img src={FACADE_SRC} alt="7동 아파트 정면" className="h-full w-full select-none" draggable={false}
@@ -97,7 +98,7 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
           );
         })}
         {/* 층별 dB */}
-        <motion.div animate={{ opacity: selected ? 0 : 1 }} className="pointer-events-none">
+        <motion.div animate={{ opacity: selected || !labels ? 0 : 1 }} className="pointer-events-none">
           {floors.map((f) => {
             const db = FLOOR_DB[f][hourIdx];
             return (
@@ -109,6 +110,9 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
           })}
         </motion.div>
       </motion.div>
+      {/* 창을 통과하는 순간의 빛 — 큰 이미지에 필터를 거는 대신 위에 빛 막을 겹쳐서 가볍게 */}
+      <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 50% 36%, #fff6e8, #ffd9a8 45%, #c99b6a 80%)' }}
+        initial={false} animate={{ opacity: selected ? [0, 0, 1] : 0 }} transition={selected ? { duration: 1.8, times: [0, 0.65, 1], ease: 'easeIn' } : { duration: 0.3 }} />
     </div>
   );
 }

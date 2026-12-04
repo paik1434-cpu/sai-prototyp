@@ -3,7 +3,8 @@ import { BellRing, ChevronLeft, ClipboardList, Ear, Home as HomeIcon, MessageCir
 import { useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
-import { Icon3D } from '../components/ReportFlow';
+import { Icon3D, ReportFlow } from '../components/ReportFlow';
+import { Megaphone } from 'lucide-react';
 import { stepIndex } from '../components/StepTracker';
 import { DayDbChart } from '../components/DayDbChart';
 import { DiscomfortChart } from '../components/DiscomfortChart';
@@ -20,6 +21,9 @@ import { dbColor } from '../lib/db';
 import type { Complaint, ReplyType, Step } from '../lib/types';
 import { COUNSEL } from './Panel';
 import { SOUNDS } from '../lib/composeMessage';
+import { TextComposer } from '../components/TextComposer';
+
+const REPLY_SUGGEST = ['불편을 드려 정말 죄송해요', '몰랐어요, 앞으로 더 조심할게요', '아이가 뛰지 않게 매트를 깔았어요', '그 시간엔 저희 집이 아니었을 수도 있어요', '알려 주셔서 고마워요'];
 
 type Tab = 'home' | 'complaint' | 'post' | 'log';
 const TITLE: Record<Step, string> = {
@@ -47,9 +51,14 @@ function IntercomScreen({ unit }: { unit: string }) {
   const toast = useToast();
   const complaints = useSai((s) => s.complaints);
   // 받는 쪽(위층)은 '전달' 이후의 민원만 본다. 보낸 세대는 알 수 없음
-  const mine = unit === '702' ? complaints.find((c) => c.fromUnit === unit && c.building === '7동') : undefined;
+  const mine = complaints.find((c) => c.fromUnit === unit && c.building === '7동');
   const incoming = complaints.find((c) => c.toUnit === unit && ['delivered', 'replied', 'escalate', 'closed'].includes(c.step));
-  const badge = unit === '802' ? (incoming && incoming.step === 'delivered' ? 1 : 0) : mine && mine.step === 'replied' && !mine.acknowledged ? 1 : 0;
+  const gotNew = incoming?.step === 'delivered' ? 1 : 0;
+  const sentNew = mine && mine.step === 'replied' && !mine.acknowledged ? 1 : 0;
+  const badge = gotNew + sentNew;
+  const [reporting, setReporting] = useState(params.get('report') === '1');
+  useBackHandler(reporting, () => setReporting(false));
+  const [view, setView] = useState<'sent' | 'got'>(params.get('view') === 'got' || (!params.get('view') && (gotNew || !mine)) ? 'got' : 'sent');
   useBackHandler(tab !== 'home', () => setTab('home'));
   const [hourIdx, setHourIdx] = useState(3);
   const data = unitRooms(unit);
@@ -58,7 +67,7 @@ function IntercomScreen({ unit }: { unit: string }) {
 
   const NAV: { id: Tab; label: string; icon: ReactNode }[] = [
     { id: 'home', label: '홈', icon: <HomeIcon size={28} /> },
-    { id: 'complaint', label: unit === '802' ? '받은 내용' : '민원', icon: <ClipboardList size={28} /> },
+    { id: 'complaint', label: '민원', icon: <ClipboardList size={28} /> },
     { id: 'post', label: '사이포스트', icon: <MessageCircleQuestion size={28} /> },
     { id: 'log', label: '기록', icon: <Radio size={28} /> },
   ];
@@ -67,7 +76,7 @@ function IntercomScreen({ unit }: { unit: string }) {
     <div className="relative h-full overflow-hidden bg-[#080a12] text-white">
       {/* 흐린 배경: 우리 집 렌더를 크게 깔아 유리 뒤에 색이 비치게 */}
       <motion.img src={UNIT_SRC} alt="" aria-hidden initial={{ scale: 2.2, rotate: -5 }} animate={{ scale: 2.6, rotate: 0 }} transition={{ duration: 1.6, ease: 'easeOut' }}
-        className="pointer-events-none absolute left-1/2 top-[10%] w-[1100px] -translate-x-1/2 opacity-70 blur-[44px] saturate-150" />
+        className="pointer-events-none absolute left-1/2 top-[10%] w-[1100px] -translate-x-1/2 opacity-70 blur-[44px] saturate-150 will-change-transform" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#080a12]/40 via-transparent to-[#080a12]/80" />
 
       {/* 왼쪽 아이콘 레일 */}
@@ -100,11 +109,26 @@ function IntercomScreen({ unit }: { unit: string }) {
             })}
           </motion.div>
         ) : (
-          <div className="flex items-center gap-3"><motion.button whileTap={{ scale: 0.9 }} data-sfx="back" onClick={() => setTab('home')} aria-label="홈 탭으로" className="glass flex h-[56px] w-[56px] items-center justify-center rounded-full border border-white/20"><ChevronLeft size={30} /></motion.button><p className="text-[28px] font-bold">{{ complaint: unit === '802' ? '받은 내용 · 배려 답장' : '층간소음 민원', post: '사이포스트', log: '우리 집 기록', home: '' }[tab]}</p></div>
+          <div className="flex items-center gap-3"><motion.button whileTap={{ scale: 0.9 }} data-sfx="back" onClick={() => setTab('home')} aria-label="홈 탭으로" className="glass flex h-[56px] w-[56px] items-center justify-center rounded-full border border-white/20"><ChevronLeft size={30} /></motion.button><p className="whitespace-nowrap text-[28px] font-bold">{{ complaint: '민원', post: '사이포스트', log: '우리 집 기록', home: '' }[tab]}</p>
+            {tab === 'complaint' && (
+              <div className="glass ml-3 flex items-center gap-1 rounded-full border border-white/20 p-1.5" role="tablist" aria-label="민원 보기">
+                {([['sent', '보낸 민원', sentNew], ['got', '받은 민원', gotNew]] as const).map(([k, l, n]) => (
+                  <motion.button key={k} role="tab" aria-selected={view === k} whileTap={{ scale: 0.94 }} onClick={() => setView(k)}
+                    className={`relative flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-[20px] font-bold ${view === k ? 'text-[#0E0F11]' : 'text-white/80'}`}>
+                    {view === k && <motion.span layoutId="cview-pill" transition={spring} className="absolute inset-0 rounded-full bg-white" />}
+                    <span className="relative">{l}</span>
+                    {n > 0 && <span className="num relative flex h-6 w-6 items-center justify-center rounded-full bg-orange text-[14px] text-screen">{n}</span>}
+                  </motion.button>
+                ))}
+              </div>
+            )}
+            {tab === 'complaint' && (
+              <motion.button whileTap={{ scale: 0.94 }} onClick={() => setReporting(true)} className="ml-2 flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] px-5 py-2.5 text-[20px] font-bold text-[#0E0F11]"><Megaphone size={22} /> 신고하기</motion.button>
+            )}</div>
         )}
         <div className="glass flex items-center gap-4 rounded-full border border-white/20 px-6 py-2.5">
-          <span className="text-[18px] text-white/70">우리 집 {unit}호 · {UNIT_INFO[unit].role}</span>
-          <span className="text-[18px] text-white/60">12월 3일 수</span>
+          {tab === 'home' && <span className="whitespace-nowrap text-[18px] text-white/70">우리 집 {unit}호 · {UNIT_INFO[unit].role}</span>}
+          <span className="whitespace-nowrap text-[18px] text-white/60">12월 3일 수</span>
           <span className="num text-[30px] font-bold leading-none">22:45</span>
         </div>
       </header>
@@ -117,10 +141,19 @@ function IntercomScreen({ unit }: { unit: string }) {
           <motion.main key={tab} className={`absolute inset-0 ${tab === 'home' ? 'p-5' : 'p-7'}`}
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
             {tab === 'home' && <GlassIntercomHome unit={unit} room={room} setRoom={setRoom} hourIdx={hourIdx} setHourIdx={setHourIdx} mine={mine} incoming={incoming} go={setTab} toast={toast.show} />}
-            {tab === 'complaint' && (unit === '702' && mine ? <ComplaintDown c={mine} toast={toast.show} /> : unit === '802' ? <ComplaintUp c={incoming} toast={toast.show} /> : <NoComplaint />)}
+            {tab === 'complaint' && (view === 'sent' ? (mine ? <ComplaintDown c={mine} toast={toast.show} /> : <NoComplaint onReport={() => setReporting(true)} />) : <ComplaintUp c={incoming} unit={unit} toast={toast.show} />)}
             {tab === 'post' && <PostTab unit={unit} toast={toast.show} />}
             {tab === 'log' && <LogTab unit={unit} />}
           </motion.main>
+        </AnimatePresence>
+        <AnimatePresence>
+          {reporting && (
+            <motion.div key="rf" className="absolute inset-0 z-40 overflow-hidden rounded-[48px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <ScaledBox scale={0.66}>
+                <ReportFlow me={unit} inIntercom onClose={() => { setReporting(false); setTab('complaint'); setView('sent'); }} />
+              </ScaledBox>
+            </motion.div>
+          )}
         </AnimatePresence>
       </motion.section>
     </div>
@@ -234,45 +267,53 @@ function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void 
 }
 
 /* ---------------- (B)(C) 802 위층 · 받은 내용 · 배려 답장 ---------------- */
-function ComplaintUp({ c, toast }: { c?: Complaint; toast: (m: string) => void }) {
+function ComplaintUp({ c, unit, toast }: { c?: Complaint; unit: string; toast: (m: string) => void }) {
+  const day = DAY_DB[unit] ?? DAY_DB['802'];
+  const [writing, setWriting] = useState(false);
   const reply = useSai((s) => s.reply);
   const weekly = useSai((s) => s.weeklyDiscomfort);
   const shift = useSai((s) => s.laundryShift);
   const setShift = useSai((s) => s.setLaundryShift);
-  const send = (t: ReplyType) => { if (c) { reply(c.id, t); toast('답장을 보냈어요 · 고마워요'); } };
+  const send = (t: ReplyType, text?: string) => { if (c) { reply(c.id, t, text); toast('답장을 익명으로 보냈어요 · 고마워요'); } };
   return (
     <div className="flex h-full gap-6">
       <div className="flex min-w-0 flex-1 flex-col">
         {c ? (
           <>
-            <h1 className="text-[48px] font-bold leading-tight">아랫집에서 불편했던 시간을<br />알려 왔어요</h1>
-            <Card className="mt-5 flex items-center gap-6 p-6" tone="warm">
-              <div className="flex shrink-0 -space-x-4"><Icon3D name={SLOT_ICON[c.timeSlot]} size={110} float /><Icon3D name={c.soundType} size={110} float delay={0.6} /></div>
+            <h1 className="text-[40px] font-bold leading-tight">이웃이 불편했던 시간을 알려 왔어요</h1>
+            <Card className="mt-4 flex items-center gap-6 px-6 py-4" tone="warm">
+              <div className="flex shrink-0 -space-x-4"><Icon3D name={SLOT_ICON[c.timeSlot]} size={96} float /><Icon3D name={c.soundType} size={96} float delay={0.6} /></div>
               <div>
-                <p className="num text-[40px] font-bold text-orange">{c.timeRange}</p>
+                <p className="num whitespace-nowrap text-[36px] font-bold text-orange">{c.timeRange}</p>
                 <p className="mt-1 text-[28px]">{SOUNDS[c.soundType].label} 소리 · 관리사무소 확인됨</p>
               </div>
             </Card>
             <p className="mt-3 text-[22px] text-sub">보낸 세대는 표시되지 않아요. 답장도 익명으로 전해져요.</p>
-            <Card className="mt-5 flex items-center gap-6 px-7 py-5">
+            <Card className="mt-4 flex items-center gap-6 px-7 py-4">
               <div className="shrink-0">
                 <p className="text-[18px] font-bold text-sub">같은 시간, 우리 집 기록</p>
-                <p className="mt-1 text-[26px] font-bold">거실 최고 <span className="num text-orange">{DAY_DB['802'][21]}dB</span></p>
+                <p className="mt-1 text-[26px] font-bold">거실 최고 <span className="num text-orange">{day[21]}dB</span></p>
               </div>
               <div className="flex h-[70px] flex-1 items-end gap-2">
                 {[19, 20, 21, 22, 23].map((h) => (
                   <div key={h} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="w-full rounded-[6px]" style={{ height: (DAY_DB['802'][h] - 28) * 1.6, background: dbColor(DAY_DB['802'][h]) }} />
+                    <span className="w-full rounded-[6px]" style={{ height: (day[h] - 28) * 1.6, background: dbColor(day[h]) }} />
                     <span className="num text-[15px] text-sub">{h}시</span>
                   </div>
                 ))}
               </div>
             </Card>
             {c.step === 'delivered' || c.step === 'escalate' ? (
-              <div className="mt-auto grid grid-cols-3 gap-4">
-                <motion.button whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send('careful')} className="shine flex flex-col items-center rounded-[28px] bg-sage pb-5 pt-2 text-[30px] font-bold text-sage-dark"><Icon3D name="care" size={92} />조심할게요</motion.button>
-                <motion.button whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send('notMe')} className="flex flex-col items-center rounded-[28px] border border-line bg-card pb-5 pt-2 text-[24px] font-bold"><Icon3D name="unknown" size={92} />그 시간엔 없었어요</motion.button>
-                <motion.button whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send('askMore')} className="flex flex-col items-center rounded-[28px] border border-line bg-card pb-5 pt-2 text-[24px] font-bold"><Icon3D name="post" size={92} />다른 시간도 알려 주세요</motion.button>
+              <div className="mt-auto">
+                <p className="mb-3 text-[22px] font-bold text-sub">답장 보내기 · 익명으로 전해져요</p>
+                <div className="grid grid-cols-4 gap-3">
+                  {([['sorry', 'care', '죄송해요'], ['careful', 'done', '조심할게요'], ['notMe', 'unknown', '그 시간엔 없었어요']] as const).map(([t, ic, l], i) => (
+                    <motion.button key={t} whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send(t)}
+                      className={`flex flex-col items-center gap-1 rounded-[28px] pb-3 pt-2 text-[22px] font-bold ${i === 0 ? 'shine bg-sage text-sage-dark' : 'border border-line bg-card'}`}><Icon3D name={ic} size={60} />{l}</motion.button>
+                  ))}
+                  <motion.button whileTap={{ scale: 0.94 }} onClick={() => setWriting(true)}
+                    className="flex flex-col items-center gap-1 rounded-[28px] border-2 border-[#C9B8F5]/70 bg-[#C9B8F5]/10 pb-3 pt-2 text-[22px] font-bold text-[#E4DAFF]"><Icon3D name="post" size={60} />직접 쓰기</motion.button>
+                </div>
               </div>
             ) : (
               <Card className="mt-auto flex items-center gap-4 p-7">
@@ -301,16 +342,21 @@ function ComplaintUp({ c, toast }: { c?: Complaint; toast: (m: string) => void }
           </span>
         </button>
       </Card>
+      <AnimatePresence>
+        {writing && <TextComposer compact closing='' title='아랫집에 답장 쓰기' placeholder='마음을 편하게 써 주세요. 부드러운 말로 다듬어 익명으로 전해요' suggestions={REPLY_SUGGEST}
+          onClose={() => setWriting(false)} onDone={(t) => { send('custom', t); setWriting(false); }} />}
+      </AnimatePresence>
     </div>
   );
 }
 
-function NoComplaint() {
+function NoComplaint({ onReport }: { onReport: () => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center text-center">
       <ClipboardList size={64} className="text-sub" />
       <p className="mt-4 text-[40px] font-bold">진행 중인 민원이 없어요</p>
       <p className="mt-2 text-[24px] text-sub">누구 소리인지 모를 땐, 사이포스트로 먼저 이웃에게 물어봐요</p>
+      <motion.button whileTap={{ scale: 0.94 }} onClick={onReport} className="shine mt-8 flex items-center gap-3 rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] px-10 py-5 text-[30px] font-bold text-[#0E0F11]"><Icon3D name="report" size={64} /> 소음 신고하기</motion.button>
     </div>
   );
 }
@@ -395,6 +441,15 @@ function LogTab({ unit }: { unit: string }) {
           ))}
         </ul>
       </Card>
+    </div>
+  );
+}
+
+/** 세로 키오스크용 화면을 가로 인터폰 유리 패널 안에 맞춰 줄여서 보여 줘요 */
+function ScaledBox({ scale, children }: { scale: number; children: ReactNode }) {
+  return (
+    <div className="absolute left-0 top-0 origin-top-left bg-[#07080d]" style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, transform: `scale(${scale})` }}>
+      {children}
     </div>
   );
 }

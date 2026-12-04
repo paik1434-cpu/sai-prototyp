@@ -2,7 +2,7 @@ export type Step = 'received' | 'reviewed' | 'delivered' | 'replied' | 'closed' 
 export type Direction = 'up' | 'side' | 'unknown';
 export type TimeSlot = 'evening' | 'night' | 'dawn';
 export type SoundType = 'footstep' | 'furniture' | 'music' | 'etc';
-export type ReplyType = 'careful' | 'notMe' | 'askMore';
+export type ReplyType = 'careful' | 'notMe' | 'askMore' | 'sorry' | 'custom';
 
 export interface Complaint {
   id: string;

@@ -6,10 +6,10 @@ import { UnitStage } from './UnitStage';
 import { FacadeStage } from './FacadeStage';
 import { StepTracker } from './StepTracker';
 import { SaiPostResult } from './SaiPostCard';
-import { FLOOR_HOURS, ROOM_LABEL, THRESHOLD, type Room } from '../store/mock';
+import { FLOOR_DB, FLOOR_HOURS, ROOM_LABEL, THRESHOLD, type Room } from '../store/mock';
 import { useSai } from '../store/useSaiStore';
 import { dbColor, dbWord } from '../lib/db';
-import { ROOMS, unitHours, unitRooms } from '../lib/unitData';
+import { ROOMS, buildingAvg, parseUnit, unitHours, unitRooms } from '../lib/unitData';
 import { SOUNDS } from '../lib/composeMessage';
 import type { Complaint, ReplyType } from '../lib/types';
 
@@ -58,7 +58,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
   const data = unitRooms(unit);
   const dbs = Object.fromEntries(ROOMS.map((r) => [r, data[r][hourIdx]])) as Record<Room, number>;
   const hours = unitHours(unit);
-  const [scene, setScene] = useState<'home' | 'building'>('home');
+  const [scene, setScene] = useState<'home' | 'building'>(new URLSearchParams(location.hash.split('?')[1] ?? '').get('scene') === 'building' ? 'building' : 'home');
   const mode = unit === '802' ? 'upstairs' : unit === '702' ? 'downstairs' : 'neighbor';
   const col = dbColor(dbs[room]);
 
@@ -67,11 +67,19 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
       {/* 왼쪽: 조감도 + 시간대 막대 */}
       <motion.section {...rise(0)} className="spot relative flex min-w-0 flex-col overflow-hidden rounded-[40px] border border-white/15 bg-black/25">
         <div className="relative z-10 flex items-start justify-between px-7 pt-5">
+          {scene === 'building' ? (
+            <div>
+              <p className="text-[18px] font-bold text-white/65">우리 동 · 층 평균 · {FLOOR_HOURS[hourIdx]}시</p>
+              <p className="text-[34px] font-bold leading-tight">{parseUnit(unit).floor}층 <span className="num" style={{ color: dbColor(FLOOR_DB[parseUnit(unit).floor][hourIdx]) }}>{FLOOR_DB[parseUnit(unit).floor][hourIdx]}dB</span>
+                <span className="ml-2 text-[20px] font-medium text-white/60">동 평균 {buildingAvg(hourIdx)}dB</span></p>
+            </div>
+          ) : (
           <div>
             <p className="text-[18px] font-bold text-white/65">{mode === 'upstairs' ? '우리 집에서 난 소리' : '우리 집에 들린 소리'} · {FLOOR_HOURS[hourIdx]}시</p>
             <p className="text-[34px] font-bold leading-tight">{ROOM_LABEL[room]} <span className="num" style={{ color: col }}>{dbs[room]}dB</span>
               <span className="ml-2 text-[20px] font-medium text-white/60">{dbWord(dbs[room])}</span></p>
           </div>
+          )}
           <div className="glass relative flex rounded-full border border-white/20 p-1 text-[18px] font-bold" role="tablist">
             {([['building', '우리 동'], ['home', '우리 집']] as const).map(([k, l]) => (
               <button key={k} role="tab" aria-selected={scene === k} onClick={() => setScene(k)} className={`relative rounded-full px-5 py-2 ${scene === k ? 'text-[#0E0F11]' : 'text-white/70'}`}>
@@ -90,11 +98,13 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
               </div>
             </motion.div>
           ) : (
-            <motion.div key="bld" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-y-0 left-1/2 w-[300px] -translate-x-1/2 overflow-hidden rounded-[24px]">
-              <FacadeStage hourIdx={hourIdx} selected={null} onSelect={() => {}} mine={unit} zoom={6} interactive={(u) => u === unit} onOpen={() => setScene('home')} />
+            <motion.div key="bld" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="absolute inset-0 flex gap-5 px-5 pb-3 pt-2">
+              <div className="relative w-[250px] shrink-0 overflow-hidden rounded-[28px] border border-white/10">
+                <FacadeStage hourIdx={hourIdx} selected={null} onSelect={() => {}} mine={unit} zoom={6} fit={[0.03, 0.97]} labels={false} interactive={(u) => u === unit} onOpen={() => setScene('home')} />
+              </div>
+              <BuildingCompare unit={unit} hourIdx={hourIdx} onHome={() => setScene('home')} />
             </motion.div>
           )}
-          {scene === 'building' && <p className="pointer-events-none absolute left-6 top-2 max-w-[200px] text-[16px] text-white/60">보라색이 우리 집이에요. 누르면 우리 집으로 들어가요.</p>}
         </div>
         {/* 시간대별 막대 = 시간 선택 */}
         <div className="mx-5 mb-5 rounded-[28px] border border-white/10 bg-white/[0.06] px-5 pb-3 pt-3">
@@ -247,5 +257,38 @@ function NeighborTiles({ unit, go, toast }: { unit: string; go: Go; toast: (m: s
         )}
       </Tile>
     </>
+  );
+}
+
+/** 인터폰 ‘우리 동’ — 위층 · 우리 층 · 아래층을 층 평균으로만 비교해요 (다른 집은 구분하지 않아요) */
+function BuildingCompare({ unit, hourIdx, onHome }: { unit: string; hourIdx: number; onHome: () => void }) {
+  const f = parseUnit(unit).floor;
+  const rows = [[f + 1, '위층'], [f, '우리 층'], [f - 1, '아래층']].filter(([n]) => FLOOR_DB[n as number]) as [number, string][];
+  const b = buildingAvg(hourIdx);
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-3">
+      {rows.map(([n, l], r) => {
+        const v = FLOOR_DB[n][hourIdx], me = n === f;
+        return (
+          <motion.div key={n} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + r * 0.07 }}
+            className={`rounded-[24px] border px-5 py-3 ${me ? 'border-[#C9B8F5]/70 bg-[#C9B8F5]/12' : 'border-white/10 bg-white/[0.05]'}`}>
+            <div className="flex items-baseline justify-between">
+              <p className="text-[20px] font-bold">{l} <span className="num text-white/50">{n}F</span></p>
+              <p className="num text-[28px] font-bold" style={{ color: dbColor(v) }}>{v}<span className="text-[16px]">dB</span></p>
+            </div>
+            <div className="mt-2 flex gap-1.5">
+              {FLOOR_DB[n].map((x, i) => (
+                <span key={i} className="num flex h-[30px] flex-1 items-center justify-center rounded-[8px] text-[14px] font-bold"
+                  style={{ background: `${dbColor(x)}${x > THRESHOLD ? 'cc' : '44'}`, color: x > THRESHOLD ? '#0E0F11' : '#fff', outline: i === hourIdx ? '2px solid #fff' : 'none' }}>{x}</span>
+              ))}
+            </div>
+          </motion.div>
+        );
+      })}
+      <div className="mt-auto flex items-center justify-between gap-3 rounded-[24px] bg-white/[0.06] px-5 py-3">
+        <p className="text-[18px] text-white/70">7동 평균 <b className="num text-white">{b}dB</b> · 층 평균만 보여요</p>
+        <button onClick={onHome} className="whitespace-nowrap rounded-full bg-white px-5 py-2 text-[18px] font-bold text-[#0E0F11]">우리 집 보기</button>
+      </div>
+    </div>
   );
 }
