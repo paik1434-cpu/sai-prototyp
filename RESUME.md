@@ -97,3 +97,13 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - 키오스크: 창 누름 → 물결 → 12배 깊은 줌 + 흐림·밝아짐 → 따뜻한 창문 빛 → 블렌더 진입 영상 전체화면("702호로 들어가요") → 영상이 지도 타일 자리로 스프링 이동 → 유리 패널 등장. 영상 누르면 건너뜀. `#/kiosk?auto=702` 로 자동 시연.
 - 첫 화면(`#/`): 로고 오프닝 → 거실 렌더로 카메라가 다가감 → 제목 흐림 해제 → 유리 패널 타일(키오스크·702·게이지·802·703·시연 순서) 순차 등장, 마우스 따라 기울기, 빛 스윕 1회.
 - 실시간 프레임 확인 도구: 임시폴더 sai_tools/cap.cjs (Edge CDP 캡처) + sheet.ps1.
+
+## 5-3. 발표 모드 · 3D 아이콘 · 신고 화면 (2026-12-04)
+- 발표 모드: `#/show/kiosk?frame=0`, `#/show/intercom/702?frame=0` — 블렌더 1인칭 걷기 영상(5.5초) → 영상 속 기기 화면 자리에 실제 UI가 겹쳐 나타나고 영상은 흐린 배경으로 남아요. 화면을 누르면 건너뜀, `&skip=1` 로 바로 UI.
+  - 블렌더: 사용자의 `ux관련/elevator_panel.blend`(키오스크 EV_* + 인터폰 Intercom)를 불러와 LOBBY(엘리베이터 홀) · HOME(현관 앞 거실) 씬 구성, 블렌더킷 화분·벤치·램프·그림·소파. 화면 텍스처는 실제 UI 캡처(blender/tex). 마지막 프레임에서 화면이 영상 세로를 정확히 채우도록 카메라 거리 계산(LCam 0.2627m, HCam 0.3319m, 렌즈 28mm).
+  - 다시 렌더: `blender -b blender/scenes.blend -S LOBBY -a`, `blender -b blender/scenes_home.blend -S HOME -a` → blender/out/*.mp4 → public/renders/ 로 복사.
+- 3D 아이콘 17종: `blender/icons.py`(ICONS 씬) → `public/icons3d/*.png`. 컴포넌트 `Icon3D`(src/components/ReportFlow.tsx).
+- 키오스크 신고: `ReportFlow` — 한 화면 한 질문, 큰 3D 카드 → 고르면 자동으로 다음(언제 → 어떤 소리 → 어느 쪽 → 확인 → 완료). `#/kiosk?report=1`. 독 아이콘도 3D.
+- 인터폰 민원: 단계 트래커를 3D 아이콘 길(접수·확인·전달·답변)로, 보낸 내용은 아이콘 3개로, 802 답장 버튼에 아이콘.
+- 정면 창 줌인: 1.8초, 사선으로 돌아 들어가다 정면으로 통과(rotateX/Y 키프레임 + perspective).
+- 힉스필드: 사용 안 함. 실사 재렌더 견적 Minimax Hailuo 1080p 6초 = 10크레딧/개(키오스크·인터폰 2개면 20) — 승인 시 진행.

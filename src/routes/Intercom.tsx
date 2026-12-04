@@ -3,7 +3,8 @@ import { BellRing, ChevronLeft, ClipboardList, Ear, Home as HomeIcon, MessageCir
 import { useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
-import { StepTracker } from '../components/StepTracker';
+import { Icon3D } from '../components/ReportFlow';
+import { stepIndex } from '../components/StepTracker';
 import { DayDbChart } from '../components/DayDbChart';
 import { DiscomfortChart } from '../components/DiscomfortChart';
 import { SaiPostResult } from '../components/SaiPostCard';
@@ -126,6 +127,38 @@ function IntercomScreen({ unit }: { unit: string }) {
   );
 }
 
+const STEP_ICON: Record<string, string> = { received: 'report', reviewed: 'status', delivered: 'post', replied: 'care', closed: 'done', escalate: 'counsel' };
+const SLOT_ICON: Record<string, string> = { evening: 'evening', night: 'night', dawn: 'dawn' };
+const DIR_ICON: Record<string, string> = { up: 'up', side: 'side', unknown: 'unknown' };
+const SLOT_LABEL: Record<string, string> = { evening: '저녁', night: '밤', dawn: '새벽' };
+const DIR_LABEL: Record<string, string> = { up: '위층', side: '옆집', unknown: '모름' };
+
+/** 민원 단계를 3D 아이콘 길로 보여줘요: 지난 단계는 선명, 지금은 빛나고 통통, 남은 단계는 흐리게 */
+function IconJourney({ c }: { c: Complaint }) {
+  const steps = [['report', '접수', '12/3 21:42'], ['status', '확인', '관리사무소'], ['post', '전달', '위층 인터폰'], ['care', '답변', '배려 답장']] as const;
+  const cur = stepIndex(c.step);
+  const fin = c.step === 'replied' || c.step === 'closed';
+  return (
+    <div className="relative grid grid-cols-4">
+      <div className="absolute left-[12.5%] right-[12.5%] top-[66px] h-[6px] rounded-full bg-white/10" />
+      <motion.div className="absolute left-[12.5%] top-[66px] h-[6px] rounded-full bg-gradient-to-r from-[#FF8A3D] to-[#F7B98F]" initial={{ width: 0 }} animate={{ width: `${(Math.min(cur, 3) / 4) * 100}%` }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.3 }} />
+      {steps.map(([ic, l, sub], i) => {
+        const done = i < cur || (fin && i <= cur), now = i === cur && !fin;
+        return (
+          <div key={ic} className="relative flex flex-col items-center">
+            <div className={`relative flex h-[132px] w-[132px] items-center justify-center rounded-full ${now ? 'bg-[#FF8A3D]/20 ring-4 ring-[#FF8A3D]/70' : done ? 'bg-white/10' : 'bg-white/[0.03]'}`}>
+              {now && <motion.span className="absolute inset-0 rounded-full ring-4 ring-[#FF8A3D]/50" animate={{ scale: [1, 1.25], opacity: [0.8, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
+              <div style={{ filter: done || now ? 'none' : 'grayscale(1) opacity(0.35)' }}><Icon3D name={ic} size={now ? 116 : 96} float={now} /></div>
+            </div>
+            <p className={`mt-3 text-[30px] font-bold ${now ? 'text-[#FF8A3D]' : done ? 'text-white' : 'text-white/35'}`}>{l}</p>
+            <p className="text-[18px] text-white/45">{sub}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Card({ children, className = '', tone = 'base' }: { children: ReactNode; className?: string; tone?: 'base' | 'warm' | 'alert' }) {
   const tones = { base: 'bg-white/[0.07] border-white/15', warm: 'glass-warm border-white/15', alert: 'glass-alert border-orange/70' };
   return <section className={`rounded-[32px] border ${tones[tone]} ${className}`}>{children}</section>;
@@ -138,9 +171,16 @@ function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void 
   return (
     <div className="flex h-full gap-6">
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="text-[24px] font-bold text-sub">층간소음 민원 진행 · <span className="num">{c.id}</span></p>
-        <h1 className={`mt-1 font-bold leading-tight ${c.step === 'escalate' ? 'text-[48px]' : 'text-[64px]'}`}>{TITLE[c.step]}</h1>
-        <Card className="mt-6 px-8 py-8"><StepTracker complaint={c} size="lg" /></Card>
+        <div className="flex items-center gap-6">
+          <motion.div key={c.step} initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 14 }} className="-my-4 shrink-0">
+            <Icon3D name={STEP_ICON[c.step]} size={150} float />
+          </motion.div>
+          <div className="min-w-0">
+            <p className="text-[24px] font-bold text-sub">층간소음 민원 진행 · <span className="num">{c.id}</span></p>
+            <h1 className={`mt-1 font-bold leading-tight ${c.step === 'escalate' ? 'text-[44px]' : 'text-[58px]'}`}>{TITLE[c.step]}</h1>
+          </div>
+        </div>
+        <Card className="mt-6 px-6 py-6"><IconJourney c={c} /></Card>
 
         {c.step === 'replied' || c.step === 'closed' ? (
           <Card className="mt-5 flex items-center justify-between gap-6 p-7" tone="warm">
@@ -161,8 +201,8 @@ function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void 
             </div>
           </Card>
         ) : (
-          <Card className="mt-5 flex items-center justify-between p-7">
-            <p className="text-[30px]">{c.step === 'delivered' ? '위층의 답장을 기다리고 있어요' : '관리사무소가 내용을 살펴보고 있어요'}</p>
+          <Card className="mt-5 flex items-center justify-between gap-4 p-7">
+            <p className="flex items-center gap-4 text-[30px]"><Icon3D name={c.step === 'delivered' ? 'post' : 'status'} size={72} float />{c.step === 'delivered' ? '위층의 답장을 기다리고 있어요' : '관리사무소가 살펴보고 있어요'}</p>
             {c.step === 'delivered' && (
               <button onClick={() => skip(c.id)} className="rounded-full border border-line px-6 py-3 text-[18px] text-sub">시연 · 시간 건너뛰기 72h</button>
             )}
@@ -172,8 +212,16 @@ function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void 
       </div>
       <Card className="flex w-[330px] shrink-0 flex-col p-6">
         <p className="text-[20px] font-bold text-sub">보낸 내용</p>
-        <p className="num mt-2 text-[26px] font-bold text-orange">{c.timeRange}</p>
-        <p className="mt-3 text-[22px] leading-relaxed">{c.message}</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[[SLOT_ICON[c.timeSlot], SLOT_LABEL[c.timeSlot]], [c.soundType, SOUNDS[c.soundType].label], [DIR_ICON[c.direction], DIR_LABEL[c.direction]]].map(([ic, l], i) => (
+            <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.1 }} className="flex flex-col items-center rounded-[22px] bg-white/[0.06] pb-3 pt-1">
+              <Icon3D name={ic} size={86} />
+              <span className="text-[19px] font-bold">{l}</span>
+            </motion.div>
+          ))}
+        </div>
+        <p className="num mt-4 text-[22px] font-bold text-orange">{c.timeRange}</p>
+        <p className="mt-1 text-[18px] leading-relaxed text-white/75">{c.message}</p>
         <p className="mt-6 text-[20px] font-bold text-sub">지난 기록</p>
         <ul className="mt-2 space-y-2">
           {c.history.map((h) => (
@@ -198,9 +246,12 @@ function ComplaintUp({ c, toast }: { c?: Complaint; toast: (m: string) => void }
         {c ? (
           <>
             <h1 className="text-[48px] font-bold leading-tight">아랫집에서 불편했던 시간을<br />알려 왔어요</h1>
-            <Card className="mt-5 p-7" tone="warm">
-              <p className="num text-[42px] font-bold text-orange">{c.timeRange}</p>
-              <p className="mt-1 text-[30px]">{SOUNDS[c.soundType].phrase} · 관리사무소 확인됨</p>
+            <Card className="mt-5 flex items-center gap-6 p-6" tone="warm">
+              <div className="flex shrink-0 -space-x-4"><Icon3D name={SLOT_ICON[c.timeSlot]} size={110} float /><Icon3D name={c.soundType} size={110} float delay={0.6} /></div>
+              <div>
+                <p className="num text-[40px] font-bold text-orange">{c.timeRange}</p>
+                <p className="mt-1 text-[28px]">{SOUNDS[c.soundType].label} 소리 · 관리사무소 확인됨</p>
+              </div>
             </Card>
             <p className="mt-3 text-[22px] text-sub">보낸 세대는 표시되지 않아요. 답장도 익명으로 전해져요.</p>
             <Card className="mt-5 flex items-center gap-6 px-7 py-5">
@@ -219,9 +270,9 @@ function ComplaintUp({ c, toast }: { c?: Complaint; toast: (m: string) => void }
             </Card>
             {c.step === 'delivered' || c.step === 'escalate' ? (
               <div className="mt-auto grid grid-cols-3 gap-4">
-                <button onClick={() => send('careful')} className="rounded-[28px] bg-sage py-7 text-[32px] font-bold text-sage-dark">조심할게요</button>
-                <button onClick={() => send('notMe')} className="rounded-[28px] border border-line bg-card py-7 text-[26px] font-bold">그 시간엔 집에 없었어요</button>
-                <button onClick={() => send('askMore')} className="rounded-[28px] border border-line bg-card py-7 text-[26px] font-bold">다른 시간도 알려 주세요</button>
+                <motion.button whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send('careful')} className="shine flex flex-col items-center rounded-[28px] bg-sage pb-5 pt-2 text-[30px] font-bold text-sage-dark"><Icon3D name="care" size={92} />조심할게요</motion.button>
+                <motion.button whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send('notMe')} className="flex flex-col items-center rounded-[28px] border border-line bg-card pb-5 pt-2 text-[24px] font-bold"><Icon3D name="unknown" size={92} />그 시간엔 없었어요</motion.button>
+                <motion.button whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send('askMore')} className="flex flex-col items-center rounded-[28px] border border-line bg-card pb-5 pt-2 text-[24px] font-bold"><Icon3D name="post" size={92} />다른 시간도 알려 주세요</motion.button>
               </div>
             ) : (
               <Card className="mt-auto flex items-center gap-4 p-7">

@@ -1,0 +1,58 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import Kiosk from './Kiosk';
+import Intercom from './Intercom';
+import { play } from '../lib/sfx';
+
+const BASE = import.meta.env.BASE_URL;
+const SCENES = {
+  kiosk: { video: `${BASE}renders/lobby_walk.mp4`, poster: `${BASE}renders/lobby_poster.jpg`, place: '7동 1층 · 엘리베이터 홀', title: '사이 키오스크' },
+  intercom: { video: `${BASE}renders/home_walk.mp4`, poster: `${BASE}renders/home_poster.jpg`, place: '702호 · 현관 앞 거실', title: '우리 집 인터폰' },
+} as const;
+
+/**
+ * 발표용: 블렌더로 렌더한 1인칭 걷기 영상(사선 원근 → 기기 앞으로 다가가 화면을 가득 채움)이 끝나면,
+ * 영상 속 화면과 같은 자리·같은 크기로 실제 UI가 겹쳐 나타나요. 영상은 흐려지며 배경으로 남아요.
+ */
+export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
+  const s = SCENES[kind];
+  const [qs] = useSearchParams();
+  const [ui, setUi] = useState(qs.get('skip') === '1');
+  const vid = useRef<HTMLVideoElement>(null);
+  const done = () => { if (!ui) { setUi(true); play('open'); } };
+  useEffect(() => { const id = setTimeout(done, 9000); return () => clearTimeout(id); }); // 영상이 안 열려도 넘어가요
+
+  return (
+    <div className="fixed inset-0 overflow-hidden bg-black" onClick={() => !ui && done()}>
+      {/* 블렌더 영상 → 끝나면 흐린 배경 */}
+      <motion.video ref={vid} src={s.video} poster={s.poster} autoPlay muted playsInline onEnded={done} onError={done}
+        className="absolute inset-0 h-full w-full object-cover"
+        animate={ui ? { filter: 'blur(28px) brightness(0.45) saturate(1.2)', scale: 1.08 } : { filter: 'blur(0px) brightness(1) saturate(1)', scale: 1 }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
+      {/* 영화 같은 위·아래 띠 + 장소 자막 */}
+      <AnimatePresence>
+        {!ui && (
+          <motion.div key="cine" className="pointer-events-none absolute inset-0" exit={{ opacity: 0, transition: { duration: 0.4 } }}>
+            <motion.div className="absolute inset-x-0 top-0 bg-black" initial={{ height: '14vh' }} animate={{ height: '7vh' }} transition={{ duration: 1.6, ease: 'easeOut' }} />
+            <motion.div className="absolute inset-x-0 bottom-0 bg-black" initial={{ height: '14vh' }} animate={{ height: '7vh' }} transition={{ duration: 1.6, ease: 'easeOut' }} />
+            <motion.div className="absolute bottom-[11vh] left-[5vw] text-white" initial={{ opacity: 0, x: -30, filter: 'blur(10px)' }} animate={{ opacity: [0, 1, 1, 0], x: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 3.6, times: [0, 0.2, 0.75, 1], delay: 0.4 }}>
+              <p className="text-[clamp(14px,1.3vw,22px)] font-bold tracking-[0.3em] text-white/60">{s.place}</p>
+              <p className="mt-2 text-[clamp(28px,3.4vw,60px)] font-bold">{s.title}</p>
+            </motion.div>
+            <p className="absolute bottom-[2.2vh] right-[3vw] text-[14px] text-white/40">화면을 누르면 건너뛰어요</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 실제 UI: 영상 속 화면 자리에서 커져 나오며 선명해져요 */}
+      {ui && (
+        <motion.div className="show-ui absolute inset-0" initial={{ opacity: 0, scale: 0.96, filter: 'blur(12px) brightness(1.6)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+          {kind === 'kiosk' ? <Kiosk /> : <Intercom />}
+        </motion.div>
+      )}
+    </div>
+  );
+}

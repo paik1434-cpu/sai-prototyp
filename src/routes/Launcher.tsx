@@ -85,25 +85,25 @@ export default function Launcher() {
           className="glass sweep relative mt-14 overflow-hidden rounded-[44px] border border-white/25 p-4 shadow-[0_60px_120px_-30px_rgba(0,0,0,0.8)] [backdrop-filter:blur(40px)_saturate(180%)] md:p-5">
           <div className="grid gap-4 md:grid-cols-12 md:grid-rows-[300px_300px]">
             {/* 키오스크 */}
-            <Tile i={5} to="/kiosk" className="md:col-span-5 md:row-span-2">
+            <Tile i={5} to="/show/kiosk?frame=0" className="md:col-span-5 md:row-span-2">
               <motion.img src={FACADE_SRC} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-transform duration-[1.6s] ease-out group-hover:scale-110" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/30 to-transparent" />
               <Badge icon={<Building2 size={18} />} text="공용 · 1080 × 1620" />
               <div className="absolute inset-x-6 bottom-6">
                 <p className="text-[30px] font-bold leading-tight">1F 엘리베이터 키오스크</p>
-                <p className="mt-2 text-[16px] text-white/70">아파트 정면 → 창을 누르면 그 집 안으로 들어가요</p>
-                <Open to="/kiosk" />
+                <p className="mt-2 text-[16px] text-white/70">엘리베이터 홀을 걸어 키오스크 화면 속으로 들어가요</p>
+                <Open to="/show/kiosk?frame=0" />
               </div>
             </Tile>
 
             {/* 인터폰 702 */}
-            <Tile i={6} to="/intercom/702" className="md:col-span-4">
+            <Tile i={6} to="/show/intercom/702?frame=0" className="md:col-span-4">
               <img src={UNIT_SRC} alt="" aria-hidden className="absolute -right-10 top-4 w-[118%] max-w-none opacity-90 drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)] transition-transform duration-[1.6s] ease-out group-hover:-translate-y-2 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#07080d]/90 via-[#07080d]/20 to-transparent" />
               <Badge icon={<Tablet size={18} />} text="개인 · 1304 × 947" />
               <div className="absolute inset-x-6 bottom-6">
                 <p className="text-[26px] font-bold leading-tight">우리 집 인터폰 · 702</p>
-                <p className="mt-1 text-[16px] text-white/70">구역별 dB · 민원 진행 · 배려 답장</p>
+                <p className="mt-1 text-[16px] text-white/70">거실을 지나 인터폰 화면 속으로 들어가요</p>
               </div>
             </Tile>
 

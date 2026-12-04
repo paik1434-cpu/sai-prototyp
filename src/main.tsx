@@ -10,6 +10,7 @@ import AppMobile from './routes/AppMobile';
 import Office from './routes/Office';
 import Demo from './routes/Demo';
 import Kiosk from './routes/Kiosk';
+import Showcase from './routes/Showcase';
 import { installSfx } from './lib/sfx';
 
 installSfx();
@@ -26,6 +27,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/app" element={<AppMobile />} />
           <Route path="/office" element={<Office />} />
           <Route path="/demo" element={<Demo />} />
+          <Route path="/show/kiosk" element={<Showcase kind="kiosk" />} />
+          <Route path="/show/intercom/:unit" element={<Showcase kind="intercom" />} />
         </Routes>
       </HashRouter>
     </MotionConfig>

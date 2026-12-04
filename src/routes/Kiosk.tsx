@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, HeartHandshake, Megaphone, MessageCircleQuestion, Phone, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
 import { FacadeStage } from '../components/FacadeStage';
 import { GlassUnitView } from '../components/GlassUnitView';
 import { GlassDock } from '../components/GlassDock';
+import { ReportFlow, icon3d } from '../components/ReportFlow';
 import { SaiMark } from '../components/SaiLogo';
 import { useBackHandler } from '../lib/nav';
 import { play } from '../lib/sfx';
@@ -29,6 +30,8 @@ function KioskScreen() {
   const [sel, setSel] = useState<string | null>(qs.get('unit'));
   const [open, setOpen] = useState<string | null>(qs.get('unit')); // 줌인이 끝나 집 화면이 열린 호수
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [report, setReport] = useState(qs.get('report') === '1');
+  useBackHandler(report, () => setReport(false));
   const back = () => { setOpen(null); setSel(null); };
   // 시연: 주소에 ?auto=702 를 붙이면 1.5초 뒤 저절로 그 창을 눌러 줌인 → 집 안으로 들어가요
   useEffect(() => { const u = qs.get('auto'); if (!u) return; const id = setTimeout(() => { play('zoom'); setSel(u); }, 1500); return () => clearTimeout(id); }, [qs]);
@@ -80,13 +83,15 @@ function KioskScreen() {
       {/* 하단 독 */}
       <div className="absolute inset-x-0 bottom-12 z-20 flex justify-center">
         <GlassDock items={[
-          { id: 'home', label: '우리 동', icon: <Building2 size={46} />, active: !open, onClick: back },
-          { id: 'report', label: '소음 신고', icon: <Megaphone size={46} />, onClick: () => setSheet('panel') },
-          { id: 'post', label: '사이포스트', icon: <MessageCircleQuestion size={46} />, onClick: () => setSheet('panel') },
-          { id: 'care', label: '배려시간', icon: <HeartHandshake size={46} />, onClick: () => setSheet('panel') },
-          { id: 'counsel', label: '상담 안내', icon: <Phone size={46} />, onClick: () => setSheet('panel') },
+          { id: 'home', label: '우리 동', icon: <D n="map" />, active: !open, onClick: back },
+          { id: 'report', label: '소음 신고', icon: <D n="report" />, onClick: () => setReport(true) },
+          { id: 'post', label: '사이포스트', icon: <D n="post" />, onClick: () => setSheet('panel') },
+          { id: 'care', label: '배려시간', icon: <D n="care" />, onClick: () => setSheet('panel') },
+          { id: 'counsel', label: '상담 안내', icon: <D n="counsel" />, onClick: () => setSheet('panel') },
         ]} />
       </div>
+
+      <AnimatePresence>{report && <ReportFlow onClose={() => setReport(false)} />}</AnimatePresence>
 
       <AnimatePresence>
         {sheet && (
@@ -101,4 +106,8 @@ function KioskScreen() {
       </AnimatePresence>
     </div>
   );
+}
+
+function D({ n }: { n: string }) {
+  return <img src={icon3d(n)} alt="" draggable={false} className="pointer-events-none h-[82%] w-[82%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.4)]" />;
 }

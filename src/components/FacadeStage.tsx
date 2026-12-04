@@ -37,16 +37,16 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   const [hover, setHover] = useState<string | null>(null);
   const units = Object.keys(P);
   const floors = Array.from({ length: 11 }, (_, i) => i + 2);
-  // 줌인(1.25초)이 끝나는 순간 집 화면을 열어요
+  // 줌인(1.8초)이 끝나는 순간 집 화면을 열어요
   const openRef = useRef(onOpen); openRef.current = onOpen;
   useEffect(() => {
     if (!selected) return;
-    const id = setTimeout(() => openRef.current(selected), 1150);
+    const id = setTimeout(() => openRef.current(selected), 1700);
     return () => clearTimeout(id);
   }, [selected]);
 
   return (
-    <div ref={box} data-dim={`${dim.w}x${dim.h}`} className="absolute inset-0 overflow-hidden bg-[#0a0b12]">
+    <div ref={box} data-dim={`${dim.w}x${dim.h}`} className="absolute inset-0 overflow-hidden bg-[#0a0b12]" style={{ perspective: 1400 }}>
       {fit && (
         <motion.img src={FACADE_SRC} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-[28px] saturate-150"
           animate={selected ? { scale: 1.6, opacity: 0.4 } : { x: [0, 14, 0], y: [0, 8, 0] }}
@@ -54,11 +54,15 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
       )}
       {fit && <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,transparent,#080a12cc)]" />}
       <motion.div
-        className="absolute" style={{ left, top, width: iw, height: ih, transformOrigin: `${ox - left}px ${oy - top}px` }}
+        className="absolute" style={{ left, top, width: iw, height: ih, transformOrigin: `${ox - left}px ${oy - top}px`, transformPerspective: 1400 }}
+        // 카메라가 사선으로 돌아 들어가다가 마지막에 그 창을 정면으로 마주 보며 통과해요
         animate={sel
-          ? { scale: zoom, x: dim.w / 2 - ox, y: dim.h * 0.36 - oy, filter: ['blur(0px) brightness(1)', 'blur(0px) brightness(1.05)', 'blur(10px) brightness(1.9)'] }
-          : { scale: 1, x: 0, y: 0, filter: 'blur(0px) brightness(1)' }}
-        transition={{ duration: 1.25, ease: [0.7, 0, 0.3, 1], filter: { duration: 1.25, times: [0, 0.6, 1], ease: 'easeIn' } }}
+          ? { scale: zoom, x: dim.w / 2 - ox, y: dim.h * 0.36 - oy,
+              rotateY: [0, (sel[0] < 0.5 ? 1 : -1) * 30, (sel[0] < 0.5 ? 1 : -1) * 12, 0], rotateX: [0, 16, 8, 0], rotateZ: [0, sel[0] < 0.5 ? -2 : 2, 0, 0],
+              filter: ['blur(0px) brightness(1)', 'blur(0px) brightness(1.05)', 'blur(10px) brightness(1.9)'] }
+          : { scale: 1, x: 0, y: 0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: 'blur(0px) brightness(1)' }}
+        transition={{ duration: 1.8, ease: [0.4, 0, 0.25, 1], filter: { duration: 1.8, times: [0, 0.7, 1], ease: 'easeIn' },
+          rotateY: { duration: 1.8, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }, rotateX: { duration: 1.8, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }, rotateZ: { duration: 1.8, times: [0, 0.4, 0.8, 1] } }}
       >
         <motion.img src={FACADE_SRC} alt="7동 아파트 정면" className="h-full w-full select-none" draggable={false}
           style={fit ? { borderRadius: 36, boxShadow: '0 40px 120px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12)' } : undefined} />

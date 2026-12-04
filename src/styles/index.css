@@ -212,3 +212,7 @@ button:not(:disabled):active, [role='button']:active { scale: 0.955; filter: bri
 .sheen { background-size: 200% 100% !important; animation: sai-sheen 6s ease-in-out infinite alternate; }
 @keyframes sai-sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .sweep::after, .sheen { animation: none; } }
+
+/* 발표 모드: 기기 화면 바깥은 투명하게 두고 흐린 블렌더 영상이 비치게 */
+.show-ui > .fixed.inset-0 { background: transparent !important; }
+.show-ui .relative.overflow-hidden:first-child { box-shadow: 0 60px 140px -20px rgba(0,0,0,0.7); }
