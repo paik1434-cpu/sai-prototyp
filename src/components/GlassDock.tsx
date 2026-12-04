@@ -8,7 +8,7 @@ function Icon({ item, mouseX, base, max }: { item: DockItem; mouseX: MotionValue
   const dist = useTransform(mouseX, (v) => { const b = ref.current?.getBoundingClientRect(); return b ? v - b.x - b.width / 2 : 999; });
   const size = useSpring(useTransform(dist, [-220, 0, 220], [base, max, base]), { mass: 0.1, stiffness: 160, damping: 14 });
   return (
-    <motion.button ref={ref} style={{ width: size, height: size }} onClick={item.onClick} aria-label={item.label}
+    <motion.button ref={ref} data-sfx={item.id === 'home' ? 'back' : 'open'} whileTap={{ scale: 0.86 }} style={{ width: size, height: size }} onClick={item.onClick} aria-label={item.label}
       className={`relative flex flex-col items-center justify-center rounded-[26px] border ${item.active ? 'border-white/60 bg-white/25' : 'border-white/15 bg-white/10'} text-white`}>
       {item.icon}
       <span className="absolute -bottom-9 whitespace-nowrap text-[20px] font-bold text-white/90">{item.label}</span>

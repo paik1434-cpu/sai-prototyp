@@ -13,9 +13,11 @@ export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_4k.png`;
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
  * selected 가 정해지면 확대가 진행되고, 끝나면 onOpen(unit)이 불려요.
  */
-export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7 }: {
+export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit }: {
   hourIdx: number; selected: string | null; onSelect: (u: string | null) => void; onOpen: (u: string) => void;
   mine?: string; interactive?: (u: string) => boolean; zoom?: number;
+  /** 건물(지붕~로비)이 들어갈 화면 세로 범위(0~1). 주면 건물 전체가 보이게 맞추고 양옆은 흐린 렌더로 채워요 */
+  fit?: [number, number];
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 1000, h: 1500 });
@@ -24,29 +26,41 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
     const f = () => setDim({ w: el.offsetWidth, h: el.offsetHeight });
     f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect();
   }, []);
-  const iw = dim.w, ih = iw / ASPECT, top = dim.h * 0.472 - 0.493 * ih; // 건물 중심을 화면 가운데보다 약간 위에
+  // 이미지 안에서 지붕 ~ 로비 바닥이 차지하는 세로 범위
+  const R0 = 0.135, R1 = 0.885;
+  const ih = fit ? (dim.h * (fit[1] - fit[0])) / (R1 - R0) : dim.w / ASPECT;
+  const iw = fit ? ih * ASPECT : dim.w;
+  const left = (dim.w - iw) / 2;
+  const top = fit ? dim.h * fit[0] - R0 * ih : dim.h * 0.472 - 0.493 * ih; // 건물 중심을 화면 가운데보다 약간 위에
   const sel = selected ? P[selected] : null;
-  const ox = sel ? sel[0] * iw : iw / 2, oy = sel ? top + sel[1] * ih : dim.h / 2;
+  const ox = sel ? left + sel[0] * iw : dim.w / 2, oy = sel ? top + sel[1] * ih : dim.h / 2;
   const [hover, setHover] = useState<string | null>(null);
   const units = Object.keys(P);
   const floors = Array.from({ length: 11 }, (_, i) => i + 2);
 
   return (
     <div ref={box} data-dim={`${dim.w}x${dim.h}`} className="absolute inset-0 overflow-hidden bg-[#0a0b12]">
+      {fit && (
+        <motion.img src={FACADE_SRC} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-[28px] saturate-150"
+          animate={selected ? { scale: 1.6, opacity: 0.4 } : { x: [0, 14, 0], y: [0, 8, 0] }}
+          transition={selected ? { duration: 1.05 } : { duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
+      )}
+      {fit && <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,transparent,#080a12cc)]" />}
       <motion.div
-        className="absolute left-0" style={{ top, width: iw, height: ih, transformOrigin: `${ox}px ${oy - top}px` }}
+        className="absolute" style={{ left, top, width: iw, height: ih, transformOrigin: `${ox - left}px ${oy - top}px` }}
         animate={sel ? { scale: zoom, x: dim.w / 2 - ox, y: dim.h * 0.36 - oy } : { scale: 1, x: 0, y: 0 }}
         transition={{ duration: 1.05, ease: [0.65, 0, 0.25, 1] }}
         onAnimationComplete={() => { if (selected) onOpen(selected); }}
       >
-        <img src={FACADE_SRC} alt="7동 아파트 정면" className="h-full w-full select-none" draggable={false} />
+        <motion.img src={FACADE_SRC} alt="7동 아파트 정면" className="h-full w-full select-none" draggable={false}
+          style={fit ? { borderRadius: 36, boxShadow: '0 40px 120px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12)' } : undefined} />
         {/* 호수 버튼 */}
         {units.map((u) => {
           const { floor } = parseUnit(u);
           const db = FLOOR_DB[floor]?.[hourIdx] ?? 31;
           const ok = interactive(u), isMine = u === mine, c = dbColor(db);
           return (
-            <button key={u} disabled={!!selected} aria-label={`${u}호`}
+            <button key={u} data-sfx="zoom" disabled={!!selected} aria-label={`${u}호`}
               onClick={() => (ok ? onSelect(u) : undefined)}
               onMouseEnter={() => setHover(u)} onMouseLeave={() => setHover(null)}
               className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200"

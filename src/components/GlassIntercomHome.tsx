@@ -64,7 +64,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
   return (
     <div className="grid h-full grid-cols-[1fr_392px] gap-5">
       {/* 왼쪽: 조감도 + 시간대 막대 */}
-      <motion.section {...rise(0)} className="relative flex min-w-0 flex-col overflow-hidden rounded-[40px] border border-white/15 bg-black/25">
+      <motion.section {...rise(0)} className="spot relative flex min-w-0 flex-col overflow-hidden rounded-[40px] border border-white/15 bg-black/25">
         <div className="relative z-10 flex items-start justify-between px-7 pt-5">
           <div>
             <p className="text-[18px] font-bold text-white/65">{mode === 'upstairs' ? '우리 집에서 난 소리' : '우리 집에 들린 소리'} · {FLOOR_HOURS[hourIdx]}시</p>
@@ -85,7 +85,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
             <motion.div key="home" initial={{ scale: 1.2, y: -24, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 flex items-center justify-center px-5 py-2">
               <div style={{ height: '100%', aspectRatio: '1.6', maxWidth: '100%' }} className="flex items-center">
-                <UnitStage unit={unit} hourIdx={hourIdx} room={room} onRoom={setRoom} chip={DIRECTION[unit]} />
+                <UnitStage unit={unit} hourIdx={hourIdx} room={room} onRoom={setRoom} chip={DIRECTION[unit]} intro />
               </div>
             </motion.div>
           ) : (
@@ -133,7 +133,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
 }
 
 function Tile({ i, className = '', children, onClick, pink }: { i: number; className?: string; children: React.ReactNode; onClick?: () => void; pink?: boolean }) {
-  const cls = `relative block w-full overflow-hidden rounded-[36px] p-5 text-left ${pink ? 'text-[#0E0F11]' : 'border border-white/15 bg-white/[0.07]'} ${className}`;
+  const cls = `relative block w-full overflow-hidden rounded-[36px] p-5 text-left ${pink ? 'text-[#0E0F11] shine' : 'spot border border-white/15 bg-white/[0.07]'} ${className}`;
   const style = pink ? { background: PINK } : undefined;
   return onClick
     ? <motion.button {...rise(i)} whileTap={{ scale: 0.97 }} onClick={onClick} className={cls} style={style}>{children}</motion.button>
@@ -163,7 +163,7 @@ function DownTiles({ c, go, toast }: { c: Complaint; go: Go; toast: (m: string) 
         <Tile i={3} pink className="flex flex-col">
           <p className="flex items-center gap-2 text-[17px] font-bold"><Moon size={22} /> 배려 신호 · 배려등</p>
           <p className="mt-1 text-[24px] font-bold leading-snug">지금 위층에 ‘잠시 조용히’를 부드럽게 알려요</p>
-          <button onClick={() => toast(send('702', '잠시 조용히 부탁해요') ? '신호를 보냈어요 · 익명으로 전해져요' : '위층이 확인하면 다시 보낼 수 있어요')}
+          <button data-sfx="send" onClick={() => toast(send('702', '잠시 조용히 부탁해요') ? '신호를 보냈어요 · 익명으로 전해져요' : '위층이 확인하면 다시 보낼 수 있어요')}
             className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#0E0F11] py-3.5 text-[21px] font-bold text-white active:scale-95"><Send size={20} /> 신호 보내기 · 익명</button>
         </Tile>
       )}
@@ -201,7 +201,7 @@ function UpTiles({ c, go, toast }: { c?: Complaint; go: Go; toast: (m: string) =
             <p className="text-[18px] font-medium opacity-80">{SOUNDS[c.soundType].phrase} · 관리사무소 확인됨</p>
             {waiting ? (
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button onClick={() => send('careful')} className="col-span-2 rounded-full bg-[#0E0F11] py-3 text-[21px] font-bold text-white active:scale-95">조심할게요</button>
+                <button data-sfx="send" onClick={() => send('careful')} className="col-span-2 rounded-full bg-[#0E0F11] py-3 text-[21px] font-bold text-white active:scale-95">조심할게요</button>
                 <button onClick={() => send('notMe')} className="rounded-full bg-white/55 py-2.5 text-[17px] font-bold active:scale-95">그 시간엔 없었어요</button>
                 <button onClick={() => send('askMore')} className="rounded-full bg-white/55 py-2.5 text-[17px] font-bold active:scale-95">다른 시간도 알려 주세요</button>
               </div>

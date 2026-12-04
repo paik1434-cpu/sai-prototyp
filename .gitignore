@@ -3,3 +3,5 @@ dist
 captures
 *.log
 .DS_Store
+
+blender/frames/

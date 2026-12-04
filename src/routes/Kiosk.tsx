@@ -6,6 +6,7 @@ import { DeviceFrame } from '../components/DeviceFrame';
 import { FacadeStage } from '../components/FacadeStage';
 import { GlassUnitView } from '../components/GlassUnitView';
 import { GlassDock } from '../components/GlassDock';
+import { SaiMark } from '../components/SaiLogo';
 import { PanelScreen } from './Panel';
 import { FLOOR_HOURS } from '../store/mock';
 
@@ -29,13 +30,16 @@ function KioskScreen() {
   const back = () => { setOpen(null); setSel(null); };
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
-      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={setSel} onOpen={setOpen} />
+      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={setSel} onOpen={setOpen} fit={[0.15, 0.795]} />
       {/* 상단 바 */}
       <header className={`glass-ink absolute left-10 ${open ? "hidden" : ""} right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
-        <div>
-          <p className="text-[22px] font-bold text-sage">사이 · 7동 엘리베이터 홀</p>
+        <div className="flex items-center gap-5">
+          <SaiMark size={84} />
+          <div>
+          <p className="text-[22px] font-bold text-lavender">사이 · 7동 엘리베이터 홀</p>
           <p className="text-[30px] font-bold">{open ? `${open}호` : '우리 동 소리 지도'}</p>
-          {!open && <p className="text-[20px] text-sub">창문을 누르면 그 집으로 줌인 · 크기(dB)만 보여요</p>}
+          {!open && <p className="text-[20px] text-white/60">창문을 누르면 그 집으로 줌인 · 크기(dB)만 보여요</p>}
+          </div>
         </div>
         <div className="flex items-center gap-6 text-[22px]">
           {[['#8FC7B1', '조용'], ['#F7B98F', '조금'], ['#FF8A3D', '크게']].map(([c, l]) => (
@@ -81,7 +85,7 @@ function KioskScreen() {
             <motion.div initial={{ scale: 0.92, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }}
               className="relative overflow-hidden rounded-[44px] border border-white/20 bg-[#0E0F11]" style={{ width: 448 * 2, height: 668 * 2 }}>
               <div style={{ width: 448, height: 668, transform: 'scale(2)', transformOrigin: 'top left' }}><PanelScreen /></div>
-              <button onClick={() => setSheet(null)} aria-label="닫기" className="glass absolute right-5 top-5 flex h-14 w-14 items-center justify-center rounded-full"><X size={30} /></button>
+              <button data-sfx="back" onClick={() => setSheet(null)} aria-label="닫기" className="glass absolute right-5 top-5 flex h-14 w-14 items-center justify-center rounded-full"><X size={30} /></button>
             </motion.div>
           </motion.div>
         )}

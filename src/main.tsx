@@ -10,6 +10,9 @@ import AppMobile from './routes/AppMobile';
 import Office from './routes/Office';
 import Demo from './routes/Demo';
 import Kiosk from './routes/Kiosk';
+import { installSfx } from './lib/sfx';
+
+installSfx();
 
 createRoot(document.getElementById('root')!).render(
   <>

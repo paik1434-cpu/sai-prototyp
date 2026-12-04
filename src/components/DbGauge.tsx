@@ -1,20 +1,35 @@
+import { animate } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { THRESHOLD } from '../store/mock';
 import { dbColor, dbWord } from '../lib/db';
 
 /** 원형 dB 게이지 — 레퍼런스의 스마트 플러그 링을 소음 크기로 바꿈 */
-export function DbGauge({ db, size = 280, label = '지금 우리 집' }: { db: number; size?: number; label?: string }) {
+/** 21st.dev 'Number Ticker' 패턴: 값이 바뀌면 스프링으로 굴러가요 */
+export function useTicker(value: number) {
+  const [v, setV] = useState(value);
+  const cur = useRef(value);
+  useEffect(() => {
+    const c = animate(cur.current, value, { type: 'spring', stiffness: 120, damping: 18, onUpdate: (x) => { cur.current = x; setV(x); } });
+    return () => c.stop();
+  }, [value]);
+  return v;
+}
+
+export function DbGauge({ db: target, size = 280, label = '지금 우리 집' }: { db: number; size?: number; label?: string }) {
+  const live = useTicker(target);
+  const db = Math.round(live);
   const min = 20, max = 70;
   const r = size / 2 - 22;
   const c = size / 2;
   const start = 135, sweep = 270;
-  const ang = (v: number) => start + (sweep * (Math.min(max, Math.max(min, v)) - min)) / (max - min);
+  const angOf = (v: number) => start + (sweep * (Math.min(max, Math.max(min, v)) - min)) / (max - min);
   const pt = (a: number, rr = r) => [c + rr * Math.cos((a * Math.PI) / 180), c + rr * Math.sin((a * Math.PI) / 180)];
   const arc = (a0: number, a1: number, rr = r) => {
     const [x0, y0] = pt(a0, rr), [x1, y1] = pt(a1, rr);
     return `M ${x0} ${y0} A ${rr} ${rr} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
   };
   const ticks = Array.from({ length: 28 }, (_, i) => start + (sweep * i) / 27);
-  const [tx, ty] = pt(ang(THRESHOLD), r + 16);
+  const [tx, ty] = pt(angOf(THRESHOLD), r + 16);
   const col = dbColor(db);
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label} ${db}dB, ${dbWord(db)}`}>
@@ -30,9 +45,9 @@ export function DbGauge({ db, size = 280, label = '지금 우리 집' }: { db: n
         return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#3a3d44" strokeWidth={2} strokeLinecap="round" />;
       })}
       <path d={arc(start, start + sweep)} stroke="#25282d" strokeWidth={16} fill="none" strokeLinecap="round" />
-      <path d={arc(start, ang(db))} stroke="url(#gauge-grad)" strokeWidth={16} fill="none" strokeLinecap="round" />
-      <circle cx={pt(ang(db))[0]} cy={pt(ang(db))[1]} r={13} fill="#fff" />
-      <circle cx={pt(ang(db))[0]} cy={pt(ang(db))[1]} r={6} fill={col} />
+      <path d={arc(start, angOf(live))} stroke="url(#gauge-grad)" strokeWidth={16} fill="none" strokeLinecap="round" />
+      <circle cx={pt(angOf(live))[0]} cy={pt(angOf(live))[1]} r={13} fill="#fff" />
+      <circle cx={pt(angOf(live))[0]} cy={pt(angOf(live))[1]} r={6} fill={col} />
       <circle cx={tx} cy={ty} r={4} fill="#8A8D93" />
       <text x={c} y={c - size * 0.13} textAnchor="middle" fill="#8A8D93" fontSize={Math.max(14, size * 0.065)}>{label}</text>
       <text x={c} y={c + size * 0.08} textAnchor="middle" fill="#fff" fontSize={size * 0.27} fontWeight={700} className="num">{db}</text>

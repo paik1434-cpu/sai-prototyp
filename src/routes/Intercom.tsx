@@ -9,6 +9,7 @@ import { DiscomfortChart } from '../components/DiscomfortChart';
 import { SaiPostResult } from '../components/SaiPostCard';
 import { Toast, useToast } from '../components/Toast';
 import { UNIT_SRC } from '../components/UnitStage';
+import { SaiMark } from '../components/SaiLogo';
 import { GlassIntercomHome, rise, spring } from '../components/GlassIntercomHome';
 import { ROOMS, unitRooms } from '../lib/unitData';
 import { DAY_DB, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
@@ -68,7 +69,7 @@ function IntercomScreen({ unit }: { unit: string }) {
 
       {/* 왼쪽 아이콘 레일 */}
       <motion.nav {...rise(-2)} aria-label="인터폰 메뉴" className="glass absolute bottom-6 left-6 top-6 z-10 flex w-[112px] flex-col items-center gap-2 rounded-[44px] border border-white/20 py-5">
-        <span className="brand-grad mb-3 flex h-14 w-14 items-center justify-center rounded-[20px] text-[20px] font-bold text-screen">사이</span>
+        <span className="mb-3"><SaiMark size={60} /></span>
         {NAV.map((n) => (
           <motion.button key={n.id} whileTap={{ scale: 0.92 }} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
             className={`relative flex w-[92px] flex-col items-center gap-1 rounded-[28px] py-3 text-[16px] font-bold ${tab === n.id ? 'text-[#0E0F11]' : 'text-white/75'}`}>

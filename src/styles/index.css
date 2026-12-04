@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Noto Sans KR Variable', 'Noto Sans KR', 'Inter', system-ui, sans-serif;
-  --font-num: 'Inter', 'Noto Sans KR Variable', sans-serif;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+  --font-num: 'Inter', 'Pretendard Variable', sans-serif;
 
   --color-screen: #0e0f11;
   --color-card: rgb(255 255 255 / 0.07);
@@ -30,7 +30,11 @@ body {
   color: #fff;
   -webkit-font-smoothing: antialiased;
   word-break: keep-all;
+  letter-spacing: -0.011em;
 }
+/* 고급 타이포: 큰 글자일수록 자간을 좁혀 단단하게 */
+.font-bold { letter-spacing: -0.022em; }
+:where(h1, [class*='text-[3'], [class*='text-[4'], [class*='text-[5'], [class*='text-[6']) { letter-spacing: -0.035em; }
 .num { font-family: var(--font-num); font-feature-settings: 'tnum' 1; letter-spacing: -0.02em; }
 .brand-grad { background: linear-gradient(135deg, #c9b8f5, #f7b98f); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -150,3 +154,48 @@ html.flat *, html.flat *::before { -webkit-backdrop-filter: none !important; bac
 @keyframes unit-glow { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
 .unit-glow { animation: unit-glow 4s ease-in-out infinite; }
 .flat .ping-ring, .flat .unit-glow { animation: none; }
+
+/* ================= 손맛 (21st.dev 패턴을 직접 구현) ================= */
+/* 누르면 쫀득하게 눌렸다가 스프링처럼 돌아와요 (transform 대신 scale 속성이라 translate 와 겹치지 않아요) */
+button, [role='button'] {
+  transition: scale 420ms cubic-bezier(.34, 1.56, .64, 1), filter 200ms, background-color 200ms, color 200ms, box-shadow 250ms;
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled):active, [role='button']:active { scale: 0.955; filter: brightness(1.12); transition-duration: 90ms; }
+
+/* Spotlight Card: 포인터를 따라 빛이 움직이는 유리 */
+.spot { position: relative; isolation: isolate; }
+.spot::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / 0.16), transparent 45%);
+  opacity: 0; transition: opacity 300ms;
+}
+.spot:hover::before { opacity: 1; }
+.spot::after { /* 테두리에만 비치는 빛 */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.5px;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / 0.7), transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 300ms;
+}
+.spot:hover::after { opacity: 1; }
+
+/* Shine Border: 돌아가는 원뿔 그라데이션 테두리 */
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.shine { position: relative; }
+.shine::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 2px;
+  background: conic-gradient(from var(--ang), transparent 0 60%, #fff 75%, #f7a8e0 82%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: shine-spin 4.5s linear infinite;
+}
+@keyframes shine-spin { to { --ang: 360deg; } }
+
+/* 숨 쉬는 빛 (중요 알림) */
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgb(247 168 224 / 0.0); } 50% { box-shadow: 0 0 40px 4px rgb(185 156 247 / 0.45); } }
+.breathe { animation: breathe 3.2s ease-in-out infinite; }
+.flat .shine::after, .flat .breathe { animation: none; }
+
+/* 로고 물결: 소리가 두 집 사이를 천천히 지나가요 */
+@keyframes sai-wave { from { stroke-dashoffset: 180; } to { stroke-dashoffset: 0; } }
+.sai-wave { animation: sai-wave 2.6s cubic-bezier(.65,0,.35,1) infinite alternate; }
+.flat .sai-wave { animation: none; }
