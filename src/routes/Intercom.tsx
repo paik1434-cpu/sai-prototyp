@@ -10,6 +10,7 @@ import { DiscomfortChart } from '../components/DiscomfortChart';
 import { SaiPostResult } from '../components/SaiPostCard';
 import { Toast, useToast } from '../components/Toast';
 import { HomeModel } from '../three/HomeModel';
+import { Apartment, type View } from '../three/Apartment';
 import { DAY_DB, FLOOR_HOURS, HOME_DB, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
 import { useSai } from '../store/useSaiStore';
 import { dbColor } from '../lib/db';
@@ -115,6 +116,9 @@ function HomeTab({ unit, mine, incoming, go, toast }: { unit: string; mine?: Com
   const dbs = Object.fromEntries(rooms.map((r) => [r, data[r][hourIdx]])) as Record<Room, number>;
   const loudest = rooms.reduce((a, b) => (dbs[a] >= dbs[b] ? a : b));
   const [room, setRoom] = useState<Room>(loudest);
+  const [scene, setScene] = useState<'building' | 'home'>('home');
+  const me = { floor: parseInt(unit[0], 10), line: parseInt(unit.slice(-1), 10) };
+  const [view, setView] = useState<View>({ floor: null, line: null });
   const mode = unit === '802' ? 'upstairs' : unit === '702' ? 'downstairs' : 'neighbor';
   return (
     <div className="flex h-full gap-6">
@@ -127,10 +131,29 @@ function HomeTab({ unit, mine, incoming, go, toast }: { unit: string; mine?: Com
               <span className="ml-3 text-[24px] font-medium text-sub">{FLOOR_HOURS[hourIdx]}시 최고</span>
             </h1>
           </div>
-          <span className="rounded-full border border-line px-4 py-2 text-[16px] text-sub">끌어서 돌려 보기</span>
+          <div className="flex rounded-full border border-line bg-well p-1 text-[18px] font-bold" role="tablist">
+            {([['building', '우리 동'], ['home', '우리 집']] as const).map(([k, l]) => (
+              <button key={k} role="tab" aria-selected={scene === k} onClick={() => setScene(k)}
+                className={`rounded-full px-5 py-1.5 ${scene === k ? 'bg-white text-screen' : 'text-sub'}`}>{l}</button>
+            ))}
+          </div>
         </div>
         <div className="relative min-h-0 flex-1">
-          <HomeModel dbs={dbs} active={room} onPick={setRoom} mode={mode} />
+          {scene === 'home'
+            ? <HomeModel dbs={dbs} active={room} onPick={setRoom} mode={mode} />
+            : (
+              <>
+                <Apartment hourIdx={hourIdx} view={view} onView={setView} mine={me} onEnterUnit={() => setScene('home')} />
+                <p className="pointer-events-none absolute left-6 top-1 text-[16px] text-sub">
+                  층을 누르면 날아가 확대돼요 · 보라색이 우리 집이에요
+                </p>
+                {view.floor === me.floor && view.line === me.line && (
+                  <button onClick={() => setScene('home')} className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-lavender px-6 py-2.5 text-[20px] font-bold text-screen">
+                    우리 집으로 들어가기
+                  </button>
+                )}
+              </>
+            )}
         </div>
         <div className="flex items-center gap-2 border-t border-line px-6 py-4" role="radiogroup" aria-label="시간대">
           {FLOOR_HOURS.map((h, i) => (

@@ -12,7 +12,7 @@ import type { Direction, SoundType, TimeSlot } from '../lib/types';
 import { useComplaint, useSai } from '../store/useSaiStore';
 import { FLOOR_DB, FLOOR_HOURS } from '../store/mock';
 import { dbColor } from '../lib/db';
-import { Building } from '../three/Building';
+import { Apartment, type View } from '../three/Apartment';
 import { stepIndex } from '../components/StepTracker';
 
 type Screen = 'home' | 'report' | 'done' | 'status' | 'map' | 'post' | 'care' | 'counsel';
@@ -277,14 +277,17 @@ function Status({ go }: { go: Go }) {
 /* 우리 동 소리 지도 — 층 평균 dB (세대 비공개) */
 function SoundMap({ go }: { go: Go }) {
   const [hourIdx, setHourIdx] = useState(3);
-  const [floor, setFloor] = useState(8);
+  const [view, setView] = useState<View>({ floor: null, line: null });
+  const floor = view.floor ?? 8;
+  const setFloor = (f: number | ((p: number) => number)) =>
+    setView({ floor: typeof f === 'function' ? f(floor) : f, line: null });
   const db = FLOOR_DB[floor][hourIdx];
   return (
     <>
       <Back go={go} title="우리 동 소리 지도" />
-      <p className="-mt-1 text-[15px] text-sub">층 평균 소리 크기(dB) · 세대는 표시하지 않아요</p>
-      <div className="relative mt-2 h-[270px] overflow-hidden rounded-[22px] border border-line bg-well">
-        <Building hourIdx={hourIdx} selected={floor} onSelect={setFloor} zoom={27} />
+      <p className="-mt-1 text-[15px] text-sub">층을 누르면 날아가 확대돼요 · 층 평균만, 세대는 표시하지 않아요</p>
+      <div className="relative mt-2 h-[300px] overflow-hidden rounded-[22px] border border-line bg-well">
+        <Apartment hourIdx={hourIdx} view={view} onView={setView} />
         <div className="pointer-events-none absolute bottom-2 left-3 flex gap-3 text-[14px]">
           {[['#8FC7B1', '조용'], ['#F7B98F', '조금'], ['#FF8A3D', '크게']].map(([c, l]) => (
             <span key={l} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{l}</span>
