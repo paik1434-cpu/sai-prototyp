@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BellRing, ChevronLeft, ClipboardList, Ear, Home as HomeIcon, MessageCircleQuestion, Radio, Sparkles, WashingMachine } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
 import { Icon3D, ReportFlow } from '../components/ReportFlow';
 import { Megaphone } from 'lucide-react';
@@ -19,7 +19,7 @@ import { DAY_DB, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
 import { useSai } from '../store/useSaiStore';
 import { dbColor } from '../lib/db';
 import type { Complaint, ReplyType, Step } from '../lib/types';
-import { COUNSEL } from './Panel';
+import { COUNSEL } from '../lib/counsel';
 import { SOUNDS } from '../lib/composeMessage';
 import { TextComposer } from '../components/TextComposer';
 
@@ -36,8 +36,8 @@ const TITLE: Record<Step, string> = {
 };
 
 export default function Intercom() {
-  const { unit = '702' } = useParams();
-  const u = UNIT_INFO[unit] ? unit : '702';
+  // 기기는 우리 집(702) 인터폰 하나만 — 다른 호수 주소로 와도 702로 열어요
+  const u = '702';
   return (
     <DeviceFrame width={1304} height={947} kind="intercom" label={`${u}호 인터폰 · ${UNIT_INFO[u].role}`}>
       <IntercomScreen unit={u} />
@@ -201,6 +201,9 @@ function Card({ children, className = '', tone = 'base' }: { children: ReactNode
 function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void }) {
   const ack = useSai((s) => s.acknowledge);
   const skip = useSai((s) => s.skip72h);
+  const review = useSai((s) => s.review);
+  const deliver = useSai((s) => s.deliver);
+  const replyAs = useSai((s) => s.reply);
   return (
     <div className="flex h-full gap-6">
       <div className="flex min-w-0 flex-1 flex-col">
@@ -236,9 +239,16 @@ function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void 
         ) : (
           <Card className="mt-5 flex items-center justify-between gap-4 p-7">
             <p className="flex items-center gap-4 text-[30px]"><Icon3D name={c.step === 'delivered' ? 'post' : 'status'} size={72} float />{c.step === 'delivered' ? '위층의 답장을 기다리고 있어요' : '관리사무소가 살펴보고 있어요'}</p>
-            {c.step === 'delivered' && (
-              <button onClick={() => skip(c.id)} className="rounded-full border border-line px-6 py-3 text-[18px] text-sub">시연 · 시간 건너뛰기 72h</button>
-            )}
+            {/* 시연용: 위층 기기 없이 다음 단계로 넘겨요 */}
+            <div className="flex shrink-0 flex-col gap-2">
+              {(c.step === 'received' || c.step === 'reviewed') && (
+                <button onClick={() => { if (c.step === 'received') review(c.id, '802'); deliver(c.id); toast('관리사무소가 위층에 전했어요'); }} className="rounded-full border border-line px-6 py-3 text-[18px] text-sub">시연 · 관리사무소 전달</button>
+              )}
+              {c.step === 'delivered' && (<>
+                <button onClick={() => { replyAs(c.id, 'careful'); toast('위층에서 답장이 왔어요'); }} className="rounded-full border border-line px-6 py-3 text-[18px] text-sub">시연 · 위층 답장 받기</button>
+                <button onClick={() => skip(c.id)} className="rounded-full border border-line px-6 py-3 text-[18px] text-sub">시연 · 시간 건너뛰기 72h</button>
+              </>)}
+            </div>
           </Card>
         )}
         <p className="mt-auto text-[22px] text-sub">보낸 세대는 위층에 표시되지 않아요</p>

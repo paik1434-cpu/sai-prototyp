@@ -4,11 +4,8 @@ import { useSai } from '../store/useSaiStore';
 
 /** 한 화면 시연: 기기 4~5개를 같은 페이지에 띄워 상태가 이어지는 걸 바로 보여 준다 */
 const SCREENS = [
-  ['1F 패널', '/panel'],
-  ['관리사무소', '/office'],
-  ['802호 인터폰 · 위층', '/intercom/802'],
-  ['702호 인터폰 · 아랫집', '/intercom/702'],
-  ['사이 앱 · 702호', '/app'],
+  ['1F 엘리베이터 키오스크', '/kiosk'],
+  ['우리 집 인터폰 · 702', '/intercom/702'],
 ] as const;
 
 export default function Demo() {

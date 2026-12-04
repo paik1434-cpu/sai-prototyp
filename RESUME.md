@@ -107,3 +107,14 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - 인터폰 민원: 단계 트래커를 3D 아이콘 길(접수·확인·전달·답변)로, 보낸 내용은 아이콘 3개로, 802 답장 버튼에 아이콘.
 - 정면 창 줌인: 1.8초, 사선으로 돌아 들어가다 정면으로 통과(rotateX/Y 키프레임 + perspective).
 - 힉스필드: 사용 안 함. 실사 재렌더 견적 Minimax Hailuo 1080p 6초 = 10크레딧/개(키오스크·인터폰 2개면 20) — 승인 시 진행.
+
+## 5-4. 공용/개인 분리 · 2D 아이콘 · 화면 키보드 · 실사 렌더 (2026-12-05)
+- **키오스크 = 공용 소리 커뮤니티**: 소음 신고 없음. 독 = 우리 동 · 오늘 층별(층×시간 dB 열지도) · 사이포스트 · 배려시간 · 상담 안내 (`components/KioskSheets.tsx`, `?sheet=floor|post|care|counsel`).
+- 키오스크 집 화면(`GlassUnitView`)은 **방 구분 없이 집 전체 평균**만 + 층/동 평균 비교. 방별 소리는 인터폰에서만.
+- 집으로 들어가는 장면 = 블렌더 1인칭 영상 `public/renders/window_enter.mp4`(WINDOW 씬: 밤 아파트 창 → 미닫이 열림 → 거실, 세로 2:3) + 레터박스·자막.
+- **인터폰 민원**: 보낸 민원 / 받은 민원 전환(`?tab=complaint&view=got`), `신고하기`(키오스크 신고 화면을 0.66배로 줄여 재사용, `?report=1`), 받은 민원 답장 = 죄송해요 · 조심할게요 · 그 시간엔 없었어요 · 직접 쓰기. 702도 602에서 온 민원(A-1202-03) 시연 데이터 있음.
+- **화면 한글 키보드** `components/TextComposer.tsx` + `lib/hangul.ts`(두벌식 조합 `assemble`, 부드러운 말 다듬기 `soften`). 위에 추천 문장 칩. 신고 확인 단계·답장·배려시간 제안(`proposeCareTime`)에 연결.
+- 인터폰 홈 ‘우리 동’ = 건물 전체 + 위층/우리 층/아래층 층 평균 비교(`?scene=building`).
+- **2D 아이콘**: 피그마 파일 페이지 ‘아이콘 2D’(id 1076:2)에서 그린 17종 → `public/icons2d/*.svg`. `icon3d()` 이름은 그대로지만 2D SVG를 가리켜요. 3D PNG는 삭제.
+- **렉 최적화**: 큰 레이어의 움직이는 `filter: blur/brightness`를 전부 제거 → 고정 흐림 + 투명도 막(오버레이)으로 교체(FacadeStage, Showcase, Launcher, ReportFlow).
+- **실사 렌더**: `blender/scenes_cy.blend`(Cycles, BlenderKit PBR 재질). `bash blender/render_all.sh` = WINDOW→LOBBY→HOME 이미지 시퀀스(크래시 나도 이어서), `blender -b --python blender/encode.py -- <폴더> <mp4> 30` 으로 영상화. GPU 메모리 6GB라 OptiX 디노이즈 대신 OIDN, 텍스처 1024 제한.

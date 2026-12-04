@@ -23,11 +23,13 @@ export default function Launcher() {
   const reset = useSai((s) => s.reset);
   const c = useComplaint();
   const i = c ? stepIndex(c.step) : -1;
+  const got = useSai((s) => s.complaints.find((x) => x.toUnit === '702'));
+  // 기기는 키오스크 · 우리 집(702) 인터폰 두 개만 — 시연도 이 둘로만 진행해요
   const steps = [
-    ['신고', '/intercom/702?tab=complaint&report=1', '702 인터폰에서 밤 · 발걸음 · 위층으로 익명 접수', i >= 0],
-    ['확인', '/intercom/802', '관리사무소가 확인하고 위층 802로 전달', i >= 2],
-    ['답장', '/intercom/802', '802 인터폰에서 ‘조심할게요’', c?.step === 'replied' || c?.step === 'closed'],
-    ['확인', '/intercom/702', '702 인터폰에 답장 카드가 도착', !!c?.acknowledged],
+    ['둘러보기', '/kiosk?sheet=floor', '키오스크 · 층별 오늘 소리', true],
+    ['신고', '/intercom/702?tab=complaint&report=1', '인터폰에서 익명으로', i >= 0],
+    ['진행', '/intercom/702?tab=complaint&view=sent', '전달 → 위층 답장', c?.step === 'replied' || c?.step === 'closed'],
+    ['답장', '/intercom/702?tab=complaint&view=got', '받은 민원에 ‘죄송해요’', got?.step === 'replied'],
   ] as const;
 
   // 마우스를 따라 배경과 유리가 살짝 기울어요(시차)
@@ -61,7 +63,7 @@ export default function Launcher() {
         {/* 위쪽 알약 내비 */}
         <motion.nav {...rise(0)} className="glass mx-auto flex w-fit flex-wrap items-center justify-center gap-1 rounded-full border border-white/20 p-1.5 text-[15px] font-bold">
           <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[#0E0F11]"><SaiMark size={22} animate={false} /> 사이 SAI</span>
-          {[['키오스크', '/kiosk'], ['702 아랫집', '/intercom/702'], ['802 위층', '/intercom/802'], ['703 옆집', '/intercom/703']].map(([t, p]) => (
+          {[['키오스크', '/kiosk'], ['우리 집 인터폰', '/intercom/702']].map(([t, p]) => (
             <Link key={p} to={p} data-sfx="open" className="rounded-full px-4 py-2 text-white/80 transition hover:bg-white/15 hover:text-white">{t}</Link>
           ))}
         </motion.nav>
@@ -83,7 +85,7 @@ export default function Launcher() {
 
         {/* 큰 유리 패널 */}
         <motion.section {...rise(4)} style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: 'preserve-3d' }}
-          className="glass sweep relative mt-14 overflow-hidden rounded-[44px] border border-white/25 p-4 shadow-[0_60px_120px_-30px_rgba(0,0,0,0.8)] [backdrop-filter:blur(40px)_saturate(180%)] md:p-5">
+          className="glass sweep relative mt-14 overflow-hidden rounded-[44px] border border-white/25 p-4 shadow-[0_60px_120px_-30px_rgba(0,0,0,0.8)] [backdrop-filter:blur(16px)_saturate(160%)] md:p-5">
           <div className="grid gap-4 md:grid-cols-12 md:grid-rows-[300px_300px]">
             {/* 키오스크 */}
             <Tile i={5} to="/show/kiosk?frame=0" className="md:col-span-5 md:row-span-2">
@@ -98,13 +100,14 @@ export default function Launcher() {
             </Tile>
 
             {/* 인터폰 702 */}
-            <Tile i={6} to="/show/intercom/702?frame=0" className="md:col-span-4">
-              <img src={UNIT_SRC} alt="" aria-hidden className="absolute -right-10 top-4 w-[118%] max-w-none opacity-90 drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)] transition-transform duration-[1.6s] ease-out group-hover:-translate-y-2 group-hover:scale-105" />
+            <Tile i={6} to="/show/intercom/702?frame=0" className="md:col-span-4 md:row-span-2">
+              <img src={UNIT_SRC} alt="" aria-hidden className="absolute -right-10 top-16 w-[130%] max-w-none opacity-90 drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)] transition-transform duration-[1.6s] ease-out group-hover:-translate-y-2 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#07080d]/90 via-[#07080d]/20 to-transparent" />
               <Badge icon={<Tablet size={18} />} text="개인 · 1304 × 947" />
               <div className="absolute inset-x-6 bottom-6">
                 <p className="text-[26px] font-bold leading-tight">우리 집 인터폰 · 702</p>
-                <p className="mt-1 text-[16px] text-white/70">거실을 지나 인터폰 화면 속으로 들어가요</p>
+                <p className="mt-1 text-[16px] text-white/70">우리 집 방별 소리 · 민원 보내기 · 받은 민원 답장 · 배려 신호</p>
+                <Open to="/show/intercom/702?frame=0" />
               </div>
             </Tile>
 
@@ -112,20 +115,6 @@ export default function Launcher() {
             <motion.div {...rise(7)} className="spot relative flex flex-col items-center justify-center overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] md:col-span-3">
               <DbGauge db={47} size={210} label="지금 702 거실" />
             </motion.div>
-
-            {/* 위층 · 옆집 */}
-            <Tile i={8} to="/intercom/802" className="md:col-span-2 shine" plain>
-              <div className="flex h-full flex-col justify-between p-6">
-                <p className="text-[16px] font-bold text-white/60">위층</p>
-                <div><p className="num text-[44px] font-bold leading-none">802</p><p className="mt-2 text-[15px] text-white/70">전해진 마음을 받고 답해요</p></div>
-              </div>
-            </Tile>
-            <Tile i={9} to="/intercom/703" className="md:col-span-2" plain>
-              <div className="flex h-full flex-col justify-between p-6">
-                <p className="text-[16px] font-bold text-white/60">옆집</p>
-                <div><p className="num text-[44px] font-bold leading-none">703</p><p className="mt-2 text-[15px] text-white/70">벽 너머 소리도 함께 봐요</p></div>
-              </div>
-            </Tile>
 
             {/* 시연 순서 */}
             <motion.div {...rise(10)} className="spot relative flex flex-col overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] p-6 md:col-span-3">

@@ -5,7 +5,7 @@ import { useSai } from '../store/useSaiStore';
 import { FLOOR_DB, FLOOR_HOURS, THRESHOLD } from '../store/mock';
 import { dbColor } from '../lib/db';
 import { play } from '../lib/sfx';
-import { COUNSEL } from '../routes/Panel';
+import { COUNSEL } from '../lib/counsel';
 import { icon3d } from './ReportFlow';
 import { TextComposer } from './TextComposer';
 

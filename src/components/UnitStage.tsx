@@ -6,7 +6,7 @@ import { dbColor } from '../lib/db';
 import { ROOMS, unitRooms } from '../lib/unitData';
 
 const A = unitAnchors as Record<Room, [number, number]>;
-export const UNIT_SRC = `${import.meta.env.BASE_URL}renders/unit.png`;
+export const UNIT_SRC = `${import.meta.env.BASE_URL}renders/unit.webp`;
 export const UNIT_ENTER = `${import.meta.env.BASE_URL}renders/unit_enter.webm`;
 
 /** 블렌더 렌더(아이소메트릭 단면)에 구역별 dB 핀을 얹은 집 보기 */

@@ -75,7 +75,7 @@ export function soften(raw: string, closing = ' 확인 부탁드려요.'): strin
   if (!s) return '';
   for (const [re, to] of RULES) s = s.replace(re, to);
   s = s.replace(/\s+([.,?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
-  const sentences = s.split(/(?<=[.?])\s*/).filter(Boolean).map((x) => {
+  const sentences = s.replace(/([.?])\s*/g, '$1\n').split('\n').filter(Boolean).map((x) => {
     let t = x.replace(/[.]+$/, '').trim();
     if (!t) return '';
     if (t.endsWith('?')) return t;

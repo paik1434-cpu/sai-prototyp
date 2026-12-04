@@ -412,11 +412,8 @@ function Care({ go, toast }: { go: Go; toast: (m: string) => void }) {
 }
 
 /* ⑤ 상담 기관 안내 */
-export const COUNSEL = [
-  { name: '관리사무소 · 층간소음관리위원회', desc: '단지 안에서 먼저 조정을 도와요' },
-  { name: '이웃사이센터 · 무료 상담', desc: '전문 상담과 현장 진단을 신청할 수 있어요' },
-  { name: '공동주택 분쟁조정위원회', desc: '대화로 풀리지 않을 때 조정을 맡겨요' },
-];
+export { COUNSEL } from '../lib/counsel';
+import { COUNSEL } from '../lib/counsel';
 function Counsel({ go }: { go: Go }) {
   return (
     <>

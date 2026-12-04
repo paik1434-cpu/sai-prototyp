@@ -9,7 +9,7 @@ import { Toast, useToast } from '../components/Toast';
 import { composeMessage, composeTimeRange, DIRECTIONS, SOUNDS, TIME_SLOTS } from '../lib/composeMessage';
 import type { Direction, SoundType, Step, TimeSlot } from '../lib/types';
 import { useComplaint, useSai } from '../store/useSaiStore';
-import { COUNSEL } from './Panel';
+import { COUNSEL } from '../lib/counsel';
 
 type Tab = 'home' | 'report' | 'progress' | 'post';
 const ME = '702';
