@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BellRing, ClipboardList, Ear, Home as HomeIcon, MessageCircleQuestion, Radio, Sparkles, WashingMachine } from 'lucide-react';
+import { BellRing, ChevronLeft, ClipboardList, Ear, Home as HomeIcon, MessageCircleQuestion, Radio, Sparkles, WashingMachine } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
@@ -10,6 +10,7 @@ import { SaiPostResult } from '../components/SaiPostCard';
 import { Toast, useToast } from '../components/Toast';
 import { UNIT_SRC } from '../components/UnitStage';
 import { SaiMark } from '../components/SaiLogo';
+import { useBackHandler } from '../lib/nav';
 import { GlassIntercomHome, rise, spring } from '../components/GlassIntercomHome';
 import { ROOMS, unitRooms } from '../lib/unitData';
 import { DAY_DB, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
@@ -48,6 +49,7 @@ function IntercomScreen({ unit }: { unit: string }) {
   const mine = unit === '702' ? complaints.find((c) => c.fromUnit === unit && c.building === '7동') : undefined;
   const incoming = complaints.find((c) => c.toUnit === unit && ['delivered', 'replied', 'escalate', 'closed'].includes(c.step));
   const badge = unit === '802' ? (incoming && incoming.step === 'delivered' ? 1 : 0) : mine && mine.step === 'replied' && !mine.acknowledged ? 1 : 0;
+  useBackHandler(tab !== 'home', () => setTab('home'));
   const [hourIdx, setHourIdx] = useState(3);
   const data = unitRooms(unit);
   const loud = ROOMS.reduce((a, b) => (data[a][hourIdx] >= data[b][hourIdx] ? a : b));
@@ -97,7 +99,7 @@ function IntercomScreen({ unit }: { unit: string }) {
             })}
           </motion.div>
         ) : (
-          <p className="text-[28px] font-bold">{{ complaint: unit === '802' ? '받은 내용 · 배려 답장' : '층간소음 민원', post: '사이포스트', log: '우리 집 기록', home: '' }[tab]}</p>
+          <div className="flex items-center gap-3"><motion.button whileTap={{ scale: 0.9 }} data-sfx="back" onClick={() => setTab('home')} aria-label="홈 탭으로" className="glass flex h-[56px] w-[56px] items-center justify-center rounded-full border border-white/20"><ChevronLeft size={30} /></motion.button><p className="text-[28px] font-bold">{{ complaint: unit === '802' ? '받은 내용 · 배려 답장' : '층간소음 민원', post: '사이포스트', log: '우리 집 기록', home: '' }[tab]}</p></div>
         )}
         <div className="glass flex items-center gap-4 rounded-full border border-white/20 px-6 py-2.5">
           <span className="text-[18px] text-white/70">우리 집 {unit}호 · {UNIT_INFO[unit].role}</span>

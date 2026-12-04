@@ -15,6 +15,7 @@ import type { Complaint, ReplyType } from '../lib/types';
 
 export const spring = { type: 'spring', stiffness: 260, damping: 24 } as const;
 export const rise = (i: number) => ({ initial: { opacity: 0, y: 28, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { ...spring, delay: 0.12 + i * 0.07 } });
+export const LIVING_SRC = `${import.meta.env.BASE_URL}renders/living.jpg`;
 export const PINK = 'linear-gradient(135deg, #f7a8e0 0%, #b99cf7 50%, #7aa7f7 100%)';
 
 const STEP_TITLE: Record<string, string> = {
@@ -115,7 +116,14 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
       {/* 오른쪽: 게이지 + 사적 타일 */}
       <div className="flex min-h-0 flex-col gap-4">
         <motion.div {...rise(1)} className="relative flex items-center gap-2 overflow-hidden rounded-[36px] border border-white/15 bg-white/[0.07] py-1 pl-1 pr-5">
-          <span className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(70% 80% at 20% 100%, ${col}55, transparent)` }} />
+          {room === 'living' ? (
+            <>
+              <motion.img key="living" src={LIVING_SRC} alt="" aria-hidden initial={{ scale: 1.15, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '60% 55%' }} />
+              <span className="absolute inset-0 bg-gradient-to-r from-[#0b0c12]/85 via-[#0b0c12]/55 to-[#0b0c12]/70" />
+              <span className="absolute inset-0 mix-blend-color opacity-50" style={{ background: col }} />
+            </>
+          ) : <span className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(70% 80% at 20% 100%, ${col}55, transparent)` }} />}
           <div className="relative shrink-0"><DbGauge db={dbs[room]} size={190} label={ROOM_LABEL[room]} /></div>
           <div className="relative min-w-0">
             <p className="text-[17px] font-bold text-white/60">소리 방향</p>

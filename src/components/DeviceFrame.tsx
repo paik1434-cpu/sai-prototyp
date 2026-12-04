@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ChevronLeft, House } from 'lucide-react';
+import { goBack } from '../lib/nav';
 
 type Kind = 'panel' | 'intercom' | 'phone' | 'desktop';
 const BEZEL: Record<Kind, number> = { panel: 28, intercom: 36, phone: 14, desktop: 0 };
@@ -10,6 +12,8 @@ export function DeviceFrame({ width, height, kind, label, children }: {
 }) {
   const [params] = useSearchParams();
   const bare = params.get('frame') === '0';
+  const navigate = useNavigate();
+  const showNav = params.get('nav') !== '0';
   useEffect(() => {
     document.documentElement.classList.toggle('flat', params.get('glass') === '0');
   }, [params]);
@@ -36,6 +40,12 @@ export function DeviceFrame({ width, height, kind, label, children }: {
 
   return (
     <div className={`fixed inset-0 flex flex-col items-center justify-center overflow-hidden ${bare ? 'bg-black' : 'bg-[#0a0b0c]'}`}>
+      {showNav && (
+        <nav aria-label="화면 이동" className={`fixed left-4 top-4 z-50 flex gap-2 ${bare ? 'opacity-60 hover:opacity-100' : ''}`}>
+          <button data-sfx="back" onClick={() => goBack(navigate)} className="glass flex items-center gap-1 rounded-full border border-white/20 py-2 pl-2 pr-4 text-[15px] font-bold text-white"><ChevronLeft size={20} />이전 화면</button>
+          <button data-sfx="back" onClick={() => navigate('/')} className="glass flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-[15px] font-bold text-white"><House size={17} />홈</button>
+        </nav>
+      )}
       <div style={{ width: outerW * scale, height: outerH * scale }}>
         <div
           className={bare ? '' : frameClass[kind]}

@@ -7,6 +7,7 @@ import { FacadeStage } from '../components/FacadeStage';
 import { GlassUnitView } from '../components/GlassUnitView';
 import { GlassDock } from '../components/GlassDock';
 import { SaiMark } from '../components/SaiLogo';
+import { useBackHandler } from '../lib/nav';
 import { PanelScreen } from './Panel';
 import { FLOOR_HOURS } from '../store/mock';
 
@@ -28,6 +29,8 @@ function KioskScreen() {
   const [open, setOpen] = useState<string | null>(qs.get('unit')); // 줌인이 끝나 집 화면이 열린 호수
   const [sheet, setSheet] = useState<Sheet>(null);
   const back = () => { setOpen(null); setSel(null); };
+  useBackHandler(!!open || !!sel, back);
+  useBackHandler(!!sheet, () => setSheet(null));
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
       <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={setSel} onOpen={setOpen} fit={[0.15, 0.795]} />
