@@ -1,0 +1,28 @@
+
+import { createRoot } from 'react-dom/client';
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import './styles/index.css';
+import Launcher from './routes/Launcher';
+import Panel from './routes/Panel';
+import Intercom from './routes/Intercom';
+import AppMobile from './routes/AppMobile';
+import Office from './routes/Office';
+import Demo from './routes/Demo';
+
+createRoot(document.getElementById('root')!).render(
+  <>
+    <MotionConfig reducedMotion="user">
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<Launcher />} />
+          <Route path="/panel" element={<Panel />} />
+          <Route path="/intercom/:unit" element={<Intercom />} />
+          <Route path="/app" element={<AppMobile />} />
+          <Route path="/office" element={<Office />} />
+          <Route path="/demo" element={<Demo />} />
+        </Routes>
+      </HashRouter>
+    </MotionConfig>
+  </>,
+);
