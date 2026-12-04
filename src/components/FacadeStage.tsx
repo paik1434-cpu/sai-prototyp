@@ -7,7 +7,7 @@ import { parseUnit } from '../lib/unitData';
 
 const ASPECT = 1400 / 2200;
 const P = facade as unknown as Record<string, [number, number]>;
-export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade.png`;
+export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_4k.png`;
 
 /**
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
