@@ -216,3 +216,11 @@ button:not(:disabled):active, [role='button']:active { scale: 0.955; filter: bri
 /* 발표 모드: 기기 화면 바깥은 투명하게 두고 흐린 블렌더 영상이 비치게 */
 .show-ui > .fixed.inset-0 { background: transparent !important; }
 .show-ui .relative.overflow-hidden:first-child { box-shadow: 0 60px 140px -20px rgba(0,0,0,0.7); }
+
+/* ───── 가벼운 모드(html.flat): 사양 낮은 컴퓨터용 ───── */
+html.flat .glass, html.flat .glass-ink, html.flat .glass-rail, html.flat .glass-light { background-color: rgb(22 24 33 / 0.92) !important; }
+html.flat .glass-warm { background-color: rgb(60 44 34 / 0.92) !important; }
+html.flat .glass-alert { background-color: rgb(70 38 22 / 0.92) !important; }
+html.flat [class*="blur-["], html.flat [class*="blur-3xl"] { filter: none !important; opacity: 0.18 !important; }
+html.flat .sweep::after, html.flat .sheen, html.flat .shine::after, html.flat .stage-dark::before, html.flat .stage-light::before { animation: none !important; display: none; }
+html.flat *, html.flat *::before, html.flat *::after { transition-duration: 0.12s !important; }

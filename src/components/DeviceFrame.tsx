@@ -14,9 +14,6 @@ export function DeviceFrame({ width, height, kind, label, children }: {
   const bare = params.get('frame') === '0';
   const navigate = useNavigate();
   const showNav = params.get('nav') !== '0';
-  useEffect(() => {
-    document.documentElement.classList.toggle('flat', params.get('glass') === '0');
-  }, [params]);
   const bezel = bare ? 0 : BEZEL[kind];
   const outerW = width + bezel * 2;
   const outerH = height + bezel * 2 + (bare || kind !== 'desktop' ? 0 : 36);
