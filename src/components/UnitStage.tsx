@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import unitAnchors from '../data/unit.json';
 import { ROOM_LABEL, type Room } from '../store/mock';
 import { dbColor } from '../lib/db';
@@ -10,12 +10,15 @@ export const UNIT_SRC = `${import.meta.env.BASE_URL}renders/unit.png`;
 export const UNIT_ENTER = `${import.meta.env.BASE_URL}renders/unit_enter.webm`;
 
 /** 블렌더 렌더(아이소메트릭 단면)에 구역별 dB 핀을 얹은 집 보기 */
-export function UnitStage({ unit, hourIdx, room, onRoom, chip, big = false, intro = false }: {
+export function UnitStage({ unit, hourIdx, room, onRoom, chip, big = false, intro = false, onIntroEnd }: {
   unit: string; hourIdx: number; room: Room; onRoom: (r: Room) => void; chip?: string; big?: boolean;
   /** 열릴 때 블렌더 진입 영상(카메라 무빙 · 벽이 솟고 가구가 떨어짐)을 한 번 재생 */
   intro?: boolean;
+  onIntroEnd?: () => void;
 }) {
-  const [ready, setReady] = useState(!intro);
+  const [ready, setReadyRaw] = useState(!intro);
+  const endRef = useRef(onIntroEnd); endRef.current = onIntroEnd;
+  const setReady = (v: boolean) => { setReadyRaw((was) => { if (!was && v) setTimeout(() => endRef.current?.(), 0); return v; }); };
   useEffect(() => { if (!intro) return; const id = setTimeout(() => setReady(true), 4200); return () => clearTimeout(id); }, [intro]);
   const data = unitRooms(unit);
   const dbs = Object.fromEntries(ROOMS.map((r) => [r, data[r][hourIdx]])) as Record<Room, number>;

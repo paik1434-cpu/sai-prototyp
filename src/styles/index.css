@@ -199,3 +199,16 @@ button:not(:disabled):active, [role='button']:active { scale: 0.955; filter: bri
 @keyframes sai-wave { from { stroke-dashoffset: 180; } to { stroke-dashoffset: 0; } }
 .sai-wave { animation: sai-wave 2.6s cubic-bezier(.65,0,.35,1) infinite alternate; }
 .flat .sai-wave { animation: none; }
+
+/* 첫 화면: 유리 위를 한 번 지나가는 빛(스페큘러) */
+.sweep::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 30;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.16) 48%, rgba(255,255,255,0.04) 54%, transparent 65%);
+  background-size: 250% 100%; background-position: 130% 0;
+  animation: sai-sweep 2.4s cubic-bezier(.22,1,.36,1) 2.1s 1 both;
+}
+@keyframes sai-sweep { to { background-position: -40% 0; } }
+/* 그라데이션 글자 위로 흐르는 윤기 */
+.sheen { background-size: 200% 100% !important; animation: sai-sheen 6s ease-in-out infinite alternate; }
+@keyframes sai-sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .sweep::after, .sheen { animation: none; } }

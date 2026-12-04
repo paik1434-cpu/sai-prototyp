@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Building2, HeartHandshake, Megaphone, MessageCircleQuestion, Phone, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DeviceFrame } from '../components/DeviceFrame';
 import { FacadeStage } from '../components/FacadeStage';
@@ -8,6 +8,7 @@ import { GlassUnitView } from '../components/GlassUnitView';
 import { GlassDock } from '../components/GlassDock';
 import { SaiMark } from '../components/SaiLogo';
 import { useBackHandler } from '../lib/nav';
+import { play } from '../lib/sfx';
 import { PanelScreen } from './Panel';
 import { FLOOR_HOURS } from '../store/mock';
 
@@ -29,13 +30,15 @@ function KioskScreen() {
   const [open, setOpen] = useState<string | null>(qs.get('unit')); // 줌인이 끝나 집 화면이 열린 호수
   const [sheet, setSheet] = useState<Sheet>(null);
   const back = () => { setOpen(null); setSel(null); };
+  // 시연: 주소에 ?auto=702 를 붙이면 1.5초 뒤 저절로 그 창을 눌러 줌인 → 집 안으로 들어가요
+  useEffect(() => { const u = qs.get('auto'); if (!u) return; const id = setTimeout(() => { play('zoom'); setSel(u); }, 1500); return () => clearTimeout(id); }, [qs]);
   useBackHandler(!!open || !!sel, back);
   useBackHandler(!!sheet, () => setSheet(null));
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
-      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={setSel} onOpen={setOpen} fit={[0.15, 0.795]} />
+      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={setSel} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} />
       {/* 상단 바 */}
-      <header className={`glass-ink absolute left-10 ${open ? "hidden" : ""} right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
+      <header className={`glass-ink absolute left-10 ${open || sel ? "pointer-events-none opacity-0 -translate-y-6" : ""} transition-all duration-500 right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
         <div className="flex items-center gap-5">
           <SaiMark size={84} />
           <div>
