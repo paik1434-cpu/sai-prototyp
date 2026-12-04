@@ -47,9 +47,10 @@
 - 렌더 설정: Cycles, GPU(OptiX), 투명 배경, AgX. 집 단면 64샘플 1600×1000 ≈ 45초, 정면 96샘플 1400×2200 ≈ 85초.
 - 렌더 후 앵커 좌표 갱신 코드는 `bpy_extras.object_utils.world_to_camera_view` 로 방 중심(z=1.3)과 창문 중심을 투영해 JSON 저장 (`blender/units_world.json` 에 창문 월드 좌표 있음).
 
-### 힉스필드
-- 잔액 **763.25 크레딧**(plus 플랜). 업스케일 비용은 이미지를 올려야 조회됨.
-- 사용자가 "렌더 2장 올려서 비용 확인" 을 승인함. **아직 업로드·업스케일 안 함.** 비용 조회 결과를 사용자에게 알리고 다시 승인받은 뒤에만 실행.
+### 힉스필드 (사용자 승인 완료: 2장 4K 업스케일, 합계 4크레딧)
+- 잔액 763.25 → 실행 후 약 759.25. 렌더 2장 업로드 완료(media_id: 집 조감도 `ef853c25-238d-4241-9c0d-3bb72b548a01`, 아파트 정면 `42f72a38-8e01-49a8-82e2-618e6c39a32e`).
+- 업스케일 작업 번호: 조감도 `092062f5-93d5-477c-a003-59aff7ae2123`, 정면 `6e37de80-b445-47b6-b8ba-4b6d1be593a2` (bytedance_image_upscale 4k). 2026-12-04 22:40 기준 처리 중.
+- 이어서 할 일: `jobs_wait` 또는 `show_generation_by_ids` 로 완료 확인 → 결과 이미지를 `public/renders/facade_4k.png`, `unit_4k.png` 로 저장. **조감도는 투명 PNG라 업스케일 결과가 불투명(검은 배경)일 수 있음** → 알파가 없으면 원본 `unit.png` 를 계속 쓰거나, 블렌더에서 4000×2500 으로 직접 재렌더. 정면은 바로 교체 가능(좌표 json 은 비율이 같아 그대로).
 
 ## 3. 환경 메모 (함정)
 - 이 PC에 Node.js 가 없어서 `winget install OpenJS.NodeJS.LTS` 로 설치함. 새 셸에서 PATH 에 안 잡히면 PowerShell 에서 `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`.
@@ -75,12 +76,12 @@
 5. 21st.dev 느낌: 독 확대, 탭 시 살짝 눌림, 스프링, 아이콘(lucide) — 소스를 직접 받지는 못해 패턴을 직접 구현함. 쓰고 싶은 컴포넌트가 있으면 코드를 받아 `src/components/` 에 추가.
 
 ## 6. 다음 할 일 (이 순서로)
-1. 블렌더 `Scene` 조감도 미리보기 확인 → 어두우면 조명 와트 올리고, 가구 겹침 수정 → **2400×1500 최종 렌더** → `public/renders/unit.png` 교체 → 앵커 `src/data/unit.json` 갱신
+1. (완료) 조감도 밤 조명 재렌더 2000×1250 → `unit.png`, `unit.json` 갱신. 남은 개선: 가구 겹침(코너 책장·소파), 커튼·바닥 질감, 창밖 야경
 2. 카메라 진입 영상: 시작 카메라(더 높고 멀고 방위 +25°)에서 최종 카메라까지 72프레임(Cycles 낮은 샘플+디노이즈, 1200×750) → PNG 시퀀스 → 블렌더 시퀀서로 mp4 → `public/renders/unit_enter.mp4`, `UnitStage` 가 열릴 때 1회 재생 후 정지 프레임(`unit.png`)과 겹치기
 3. 거실 실내 렌더(배경용) 1장 → 인터폰 홈 배경으로 흐리게
 4. 정면 렌더 업그레이드: 로우폴리 나무 → 블렌더킷 나무/가로등, 창에 커튼·실루엣 변화, 하늘에 별, 바닥에 빛 번짐 → `facade.png`/`facade.json` 갱신
 5. 힉스필드: 렌더 2장 업로드 → 업스케일 비용 사용자에게 알림 → 승인되면 실행 → 결과를 `public/renders/` 에 교체
-6. UI 리퀴드 글래스 전면 개편(5장 3번) — `src/styles/index.css` 의 `.glass*` 클래스부터, 그다음 `Kiosk.tsx` 의 `UnitView`, `Intercom.tsx` 의 홈
+6. UI 리퀴드 글래스: (완료) 키오스크 집 화면 `src/components/GlassUnitView.tsx` (알약 내비·레일·타일·스프링). **남은 것: 인터폰 홈을 같은 문법으로 개편**(흐린 배경 + 큰 유리 패널 + 알약 내비 + 분홍-보라 타일), 키오스크 정면 화면 상단바, 카메라 진입 영상
 7. `npx tsc -b` → 커밋 → push → `gh run list --limit 1` 로 배포 성공 확인 → 사용자에게 주소 전달
 8. `HANDOFF.md` 와 이 `RESUME.md`, 바탕화면 사본 갱신
 
