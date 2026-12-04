@@ -9,6 +9,7 @@ import Intercom from './routes/Intercom';
 import AppMobile from './routes/AppMobile';
 import Office from './routes/Office';
 import Demo from './routes/Demo';
+import Kiosk from './routes/Kiosk';
 
 createRoot(document.getElementById('root')!).render(
   <>
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')!).render(
       <HashRouter>
         <Routes>
           <Route path="/" element={<Launcher />} />
+          <Route path="/kiosk" element={<Kiosk />} />
           <Route path="/panel" element={<Panel />} />
           <Route path="/intercom/:unit" element={<Intercom />} />
           <Route path="/app" element={<AppMobile />} />

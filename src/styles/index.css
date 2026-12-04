@@ -144,3 +144,9 @@ button:is(.bg-sage, .bg-orange, .bg-lavender, .bg-sage-dark, .glass, .bg-card, .
 html.flat *, html.flat *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .stage-dark::before, .stage-light::before { animation: none; } }
 .device-bezel { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.04); }
+
+@keyframes ping-ring { 0% { transform: translate(-50%,-50%) scale(0.6); opacity: 0.9; } 100% { transform: translate(-50%,-50%) scale(2.4); opacity: 0; } }
+.ping-ring { animation: ping-ring 2s ease-out infinite; }
+@keyframes unit-glow { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+.unit-glow { animation: unit-glow 4s ease-in-out infinite; }
+.flat .ping-ring, .flat .unit-glow { animation: none; }

@@ -26,7 +26,7 @@ export default function Panel() {
   );
 }
 
-function PanelScreen() {
+export function PanelScreen() {
   const [tab, setTab] = useState<'elevator' | 'noise'>('noise');
   const [screen, setScreen] = useState<Screen>('home');
   const toast = useToast();

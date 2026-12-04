@@ -1,4 +1,4 @@
-import { ArrowUpRight, Building2, Check, ClipboardList, MonitorSmartphone, RotateCcw, Smartphone, Tablet } from 'lucide-react';
+import { ArrowUpRight, Building2, Check, ClipboardList, RotateCcw, Tablet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useComplaint, useSai } from '../store/useSaiStore';
 import { stepIndex } from '../components/StepTracker';
@@ -25,15 +25,12 @@ export default function Launcher() {
         <h1 className="mt-2 text-[44px] font-bold leading-tight md:text-[56px]">마주치지 않아도,<br /><span className="brand-grad bg-clip-text text-transparent">전해지고 보이게.</span></h1>
         <p className="mt-4 max-w-[640px] text-[18px] text-sub">기기마다 새 탭으로 열어 두면 상태가 실시간으로 이어져요. 1F 패널에서 신고하면 관리사무소, 위층 인터폰, 아랫집 인터폰 순서로 전해져요.</p>
 
-        <Link to="/demo" className="mt-8 inline-flex items-center gap-2 rounded-full bg-sage px-6 py-3 text-[18px] font-bold text-sage-dark">한 화면에서 시연하기 <ArrowUpRight size={20} /></Link>
-
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <Device to="/panel" icon={<Building2 />} title="1F 엘리베이터 홀 패널" size="448 × 668" desc="공용: 신고 · 조회 · 소리 지도 · 사이포스트 · 배려시간" tint="from-[#D3E9DD] to-[#A9D3C1]" />
-          <Device to="/intercom/702" icon={<Tablet />} title="702호 인터폰 · 아랫집" size="1304 × 947" desc="개인: 민원 진행 · 배려 답장 · 우리 집 소리 지도" tint="from-[#DCCFF9] to-[#C9B8F5]" />
-          <Device to="/intercom/802" icon={<Tablet />} title="802호 인터폰 · 위층" size="1304 × 947" desc="개인: 받은 내용 · 배려 답장 · 내 소리 dB" tint="from-[#F8D9A8] to-[#F6C7A9]" />
-          <Device to="/intercom/703" icon={<Tablet />} title="703호 인터폰 · 옆집" size="1304 × 947" desc="개인: 사이포스트 · 소리 방향" tint="from-[#DCCFF9] to-[#C9B8F5]" />
-          <Device to="/app" icon={<Smartphone />} title="사이 앱" size="390 × 844" desc="밖에서도 신고 · 진행 · 알림" tint="from-[#C9B8F5] to-[#F7B98F]" />
-          <Device to="/office" icon={<MonitorSmartphone />} title="관리사무소 대시보드" size="1440 × 900" desc="접수 확인 → 위층에 전달" tint="from-[#E7E1D8] to-[#FBF8F4]" />
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <Device to="/kiosk" icon={<Building2 />} title="1F 엘리베이터 키오스크" size="1080 × 1620" desc="공용: 블렌더로 렌더한 아파트 정면 → 호수를 누르면 줌인 → 그 집의 시간대별 dB · 사이포스트 · 신고" tint="from-[#D3E9DD] to-[#A9D3C1]" />
+          <Device to="/intercom/702" icon={<Tablet />} title="우리 집 인터폰" size="1304 × 947" desc="개인: 우리 집 구역별 dB · 항의 메시지 · 민원 진행 · 배려 답장" tint="from-[#DCCFF9] to-[#C9B8F5]" />
+        </div>
+        <div className="mt-3 flex gap-2 text-[15px]">
+          {[['702 아랫집','/intercom/702'],['802 위층','/intercom/802'],['703 옆집','/intercom/703']].map(([t,p])=>(<Link key={p} to={p} className="rounded-full border border-line px-4 py-2 font-bold">{t}</Link>))}
         </div>
 
         <section className="mt-10 rounded-[28px] border border-line bg-card p-6 md:p-8">

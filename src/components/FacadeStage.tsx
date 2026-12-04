@@ -1,0 +1,82 @@
+import { motion } from 'framer-motion';
+import { useLayoutEffect, useRef, useState } from 'react';
+import facade from '../data/facade.json';
+import { FLOOR_DB, THRESHOLD } from '../store/mock';
+import { dbColor } from '../lib/db';
+import { parseUnit } from '../lib/unitData';
+
+const ASPECT = 1400 / 2200;
+const P = facade as unknown as Record<string, [number, number]>;
+export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade.png`;
+
+/**
+ * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
+ * selected 가 정해지면 확대가 진행되고, 끝나면 onOpen(unit)이 불려요.
+ */
+export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7 }: {
+  hourIdx: number; selected: string | null; onSelect: (u: string | null) => void; onOpen: (u: string) => void;
+  mine?: string; interactive?: (u: string) => boolean; zoom?: number;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [dim, setDim] = useState({ w: 1000, h: 1500 });
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    const f = () => setDim({ w: el.offsetWidth, h: el.offsetHeight });
+    f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const iw = dim.w, ih = iw / ASPECT, top = dim.h * 0.472 - 0.493 * ih; // 건물 중심을 화면 가운데보다 약간 위에
+  const sel = selected ? P[selected] : null;
+  const ox = sel ? sel[0] * iw : iw / 2, oy = sel ? top + sel[1] * ih : dim.h / 2;
+  const [hover, setHover] = useState<string | null>(null);
+  const units = Object.keys(P);
+  const floors = Array.from({ length: 11 }, (_, i) => i + 2);
+
+  return (
+    <div ref={box} data-dim={`${dim.w}x${dim.h}`} className="absolute inset-0 overflow-hidden bg-[#0a0b12]">
+      <motion.div
+        className="absolute left-0" style={{ top, width: iw, height: ih, transformOrigin: `${ox}px ${oy - top}px` }}
+        animate={sel ? { scale: zoom, x: dim.w / 2 - ox, y: dim.h * 0.36 - oy } : { scale: 1, x: 0, y: 0 }}
+        transition={{ duration: 1.05, ease: [0.65, 0, 0.25, 1] }}
+        onAnimationComplete={() => { if (selected) onOpen(selected); }}
+      >
+        <img src={FACADE_SRC} alt="7동 아파트 정면" className="h-full w-full select-none" draggable={false} />
+        {/* 호수 버튼 */}
+        {units.map((u) => {
+          const { floor } = parseUnit(u);
+          const db = FLOOR_DB[floor]?.[hourIdx] ?? 31;
+          const ok = interactive(u), isMine = u === mine, c = dbColor(db);
+          return (
+            <button key={u} disabled={!!selected} aria-label={`${u}호`}
+              onClick={() => (ok ? onSelect(u) : undefined)}
+              onMouseEnter={() => setHover(u)} onMouseLeave={() => setHover(null)}
+              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200"
+              style={{
+                left: `${P[u][0] * 100}%`, top: `${P[u][1] * 100}%`, width: '11.2%', height: '5.3%',
+                background: db > THRESHOLD ? `${c}${db > 45 ? '55' : '2e'}` : 'transparent',
+                boxShadow: isMine ? '0 0 0 3px #C9B8F5, 0 0 28px #C9B8F5' : hover === u && ok ? `0 0 0 3px #fff, 0 0 30px ${c}` : 'none',
+                cursor: ok ? 'pointer' : 'default',
+              }}>
+              {(hover === u || isMine) && !selected && (
+                <span className="absolute -top-[34px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0E0F11]/90 px-3 py-0.5 text-[18px] font-bold" style={{ color: isMine ? '#C9B8F5' : '#fff' }}>
+                  {isMine ? `우리 집 ${u}호` : `${u}호`}
+                </span>
+              )}
+            </button>
+          );
+        })}
+        {/* 층별 dB */}
+        <motion.div animate={{ opacity: selected ? 0 : 1 }} className="pointer-events-none">
+          {floors.map((f) => {
+            const db = FLOOR_DB[f][hourIdx];
+            return (
+              <span key={f} className="num absolute -translate-y-1/2 rounded-full border-2 bg-[#0E0F11]/85 px-3 py-0.5 text-[20px] font-bold text-white"
+                style={{ left: '79.5%', top: `${P[`${f}01`][1] * 100}%`, borderColor: dbColor(db) }}>
+                {f}F <span style={{ color: dbColor(db) }}>{db}</span>
+              </span>
+            );
+          })}
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}

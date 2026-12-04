@@ -9,9 +9,10 @@ import { DayDbChart } from '../components/DayDbChart';
 import { DiscomfortChart } from '../components/DiscomfortChart';
 import { SaiPostResult } from '../components/SaiPostCard';
 import { Toast, useToast } from '../components/Toast';
-import { HomeModel } from '../three/HomeModel';
-import { Apartment, type View } from '../three/Apartment';
-import { DAY_DB, FLOOR_HOURS, HOME_DB, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
+import { UnitStage } from '../components/UnitStage';
+import { FacadeStage } from '../components/FacadeStage';
+import { unitRooms } from '../lib/unitData';
+import { DAY_DB, FLOOR_HOURS, ROOM_LABEL, UNIT_INFO, type Room } from '../store/mock';
 import { useSai } from '../store/useSaiStore';
 import { dbColor } from '../lib/db';
 import type { Complaint, ReplyType, Step } from '../lib/types';
@@ -111,14 +112,13 @@ function SignalBanner({ unit, text, at }: { unit: string; text: string; at: stri
 /* ---------------- 홈: 우리 집 소리 지도 (3D) ---------------- */
 function HomeTab({ unit, mine, incoming, go, toast }: { unit: string; mine?: Complaint; incoming?: Complaint; go: (t: Tab) => void; toast: (m: string) => void }) {
   const [hourIdx, setHourIdx] = useState(3);
-  const data = HOME_DB[unit];
+  const data = unitRooms(unit);
   const rooms = Object.keys(data) as Room[];
   const dbs = Object.fromEntries(rooms.map((r) => [r, data[r][hourIdx]])) as Record<Room, number>;
   const loudest = rooms.reduce((a, b) => (dbs[a] >= dbs[b] ? a : b));
   const [room, setRoom] = useState<Room>(loudest);
   const [scene, setScene] = useState<'building' | 'home'>('home');
-  const me = { floor: parseInt(unit[0], 10), line: parseInt(unit.slice(-1), 10) };
-  const [view, setView] = useState<View>({ floor: null, line: null });
+  const [picked, setPicked] = useState<string | null>(null);
   const mode = unit === '802' ? 'upstairs' : unit === '702' ? 'downstairs' : 'neighbor';
   return (
     <div className="flex h-full gap-6">
@@ -140,18 +140,21 @@ function HomeTab({ unit, mine, incoming, go, toast }: { unit: string; mine?: Com
         </div>
         <div className="relative min-h-0 flex-1">
           {scene === 'home'
-            ? <HomeModel dbs={dbs} active={room} onPick={setRoom} mode={mode} />
+            ? (
+              <div className="flex h-full items-center px-4">
+                <UnitStage unit={unit} hourIdx={hourIdx} room={room} onRoom={setRoom}
+                  chip={mode === 'downstairs' ? '위쪽 72%' : mode === 'neighbor' ? '위쪽 54% · 옆쪽 31%' : undefined} />
+              </div>
+            )
             : (
               <>
-                <Apartment hourIdx={hourIdx} view={view} onView={setView} mine={me} onEnterUnit={() => setScene('home')} />
-                <p className="pointer-events-none absolute left-6 top-1 text-[16px] text-sub">
-                  층을 누르면 날아가 확대돼요 · 보라색이 우리 집이에요
+                <div className="absolute inset-x-[22%] inset-y-0 overflow-hidden">
+                  <FacadeStage hourIdx={hourIdx} selected={picked} onSelect={setPicked} mine={unit} zoom={6}
+                    interactive={(u) => u === unit} onOpen={() => { setScene('home'); setPicked(null); }} />
+                </div>
+                <p className="pointer-events-none absolute left-6 top-1 max-w-[280px] text-[16px] text-sub">
+                  보라색이 우리 집이에요. 누르면 줌인해요. 이웃 집은 층 평균 소리 크기만 보여요.
                 </p>
-                {view.floor === me.floor && view.line === me.line && (
-                  <button onClick={() => setScene('home')} className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-lavender px-6 py-2.5 text-[20px] font-bold text-screen">
-                    우리 집으로 들어가기
-                  </button>
-                )}
               </>
             )}
         </div>
