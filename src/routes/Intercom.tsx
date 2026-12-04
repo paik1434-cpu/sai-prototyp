@@ -73,10 +73,10 @@ function IntercomScreen({ unit }: { unit: string }) {
       <motion.nav {...rise(-2)} aria-label="인터폰 메뉴" className="glass absolute bottom-6 left-6 top-6 z-10 flex w-[112px] flex-col items-center gap-2 rounded-[44px] border border-white/20 py-5">
         <span className="mb-3"><SaiMark size={60} /></span>
         {NAV.map((n) => (
-          <motion.button key={n.id} whileTap={{ scale: 0.92 }} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
+          <motion.button key={n.id} whileHover={{ scale: 1.07 }} whileTap={{ scale: 0.9 }} transition={spring} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
             className={`relative flex w-[92px] flex-col items-center gap-1 rounded-[28px] py-3 text-[16px] font-bold ${tab === n.id ? 'text-[#0E0F11]' : 'text-white/75'}`}>
             {tab === n.id && <motion.span layoutId="rail-pill" transition={spring} className="absolute inset-0 rounded-[28px] bg-white" />}
-            <span className="relative">{n.icon}</span><span className="relative">{n.label}</span>
+            <motion.span key={tab === n.id ? 'on' : 'off'} className="relative" initial={false} animate={tab === n.id ? { y: [0, -7, 0], rotate: [0, -8, 6, 0], scale: [1, 1.18, 1] } : { y: 0, rotate: 0, scale: 1 }} transition={{ duration: 0.55, ease: [0.34, 1.56, 0.64, 1] }}>{n.icon}</motion.span><span className="relative">{n.label}</span>
             {n.id === 'complaint' && badge > 0 && <span className="num absolute right-2 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-orange text-[15px] text-screen">{badge}</span>}
           </motion.button>
         ))}

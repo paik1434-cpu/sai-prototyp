@@ -7,7 +7,7 @@ import { parseUnit } from '../lib/unitData';
 
 const ASPECT = 1400 / 2200;
 const P = facade as unknown as Record<string, [number, number]>;
-export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_4k.png`;
+export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_night.jpg`;
 
 /**
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
@@ -75,6 +75,12 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
                   {isMine ? `우리 집 ${u}호` : `${u}호`}
                 </span>
               )}
+              {/* 누른 창에서 퍼지는 물결 (눌렀다는 확실한 손맛) */}
+              {selected === u && [0, 0.18].map((d) => (
+                <motion.span key={d} className="pointer-events-none absolute inset-0 rounded-[6px] border-2 border-white"
+                  initial={{ opacity: 0.9, scale: 1 }} animate={{ opacity: 0, scale: 2.2 }} transition={{ duration: 0.7, delay: d, ease: 'easeOut' }} />
+              ))}
+              {selected === u && <motion.span className="pointer-events-none absolute inset-0 rounded-[4px] bg-white" initial={{ opacity: 0.7 }} animate={{ opacity: 0 }} transition={{ duration: 0.5 }} />}
             </button>
           );
         })}

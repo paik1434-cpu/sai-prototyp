@@ -58,8 +58,11 @@ function KioskScreen() {
           <motion.div key="front" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-x-10 bottom-[225px] flex flex-col items-center gap-5">
             <div className="glass-ink flex gap-3 rounded-full border border-white/15 p-2.5" role="radiogroup" aria-label="시간">
               {FLOOR_HOURS.map((h, i) => (
-                <button key={h} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)}
-                  className={`num rounded-full px-8 py-3 text-[28px] font-bold ${i === hourIdx ? 'bg-white text-screen' : 'text-sub'}`}>{h}시</button>
+                <motion.button key={h} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)} whileTap={{ scale: 0.9 }}
+                  className={`num relative rounded-full px-8 py-3 text-[28px] font-bold ${i === hourIdx ? 'text-screen' : 'text-white/60'}`}>
+                  {i === hourIdx && <motion.span layoutId="k-hour" transition={{ type: 'spring', stiffness: 320, damping: 28 }} className="absolute inset-0 rounded-full bg-white" />}
+                  <span className="relative">{h}시</span>
+                </motion.button>
               ))}
             </div>
           </motion.div>
