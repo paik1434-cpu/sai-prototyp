@@ -10,7 +10,7 @@ w, h = img.size
 st = ed.strips.new_image('seq', os.path.join(src, files[0]), 1, 1)
 for f in files[1:]: st.elements.append(f)
 sc.frame_start, sc.frame_end = 1, len(files)
-r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.fps = fps
+r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w - w % 2, h - h % 2, 100; r.fps = fps
 r.image_settings.media_type = 'VIDEO'; r.image_settings.file_format = 'FFMPEG'
 r.ffmpeg.format = 'MPEG4'; r.ffmpeg.codec = 'H264'; r.ffmpeg.constant_rate_factor = 'HIGH'; r.ffmpeg.gopsize = 15
 r.filepath = out
