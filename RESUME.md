@@ -129,3 +129,4 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - **키오스크 창 누르기**: 사진 줌(1.8초)·빛 막·정지 포스터 없이 바로 영상(`FacadeStage instant`, 영상 미리 받기).
 - **창 영상 다시 렌더**: 유리가 바깥벽 위로 미끄러지던 것 수정 → 왼쪽 유리 고정, 오른쪽 유리가 그 뒤로 겹쳐 열림, 카메라는 열린 쪽 가운데로 통과(scenes_cy.blend WINDOW, WCam 95프레임 x=-0.2). 옛 프레임은 `blender/out/seq_window_old`.
 - **발표 모드 영상** `lobby_walk.mp4`·`home_walk.mp4` 를 Cycles 실사 렌더로 교체(포스터 = 첫 프레임).
+- 창 영상 2차 수정: 유리 판의 검은 창살(W_paneL_mull·W_paneR_mull) 렌더에서 숨김, 유리 두께 3cm→약 1mm(가장자리 검은 선 제거). 직전 프레임은 blender/out/seq_window_v2.
