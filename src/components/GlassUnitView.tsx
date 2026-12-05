@@ -45,7 +45,7 @@ export function GlassUnitView({ unit, hourIdx, setHourIdx, onBack }: { unit: str
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="absolute inset-0 z-10 overflow-hidden bg-black">
       {/* 블렌더 영상 → 끝나면 그대로 멈춘 채 어두워져 배경이 돼요 (흐림 애니메이션 없이 위에 어둠 막만 올려서 가벼워요) */}
-      <video src={WINDOW_VIDEO} poster={WINDOW_POSTER} autoPlay muted playsInline onEnded={toUi} onError={toUi}
+      <video src={WINDOW_VIDEO} preload="auto" autoPlay muted playsInline onEnded={toUi} onError={toUi}
         className="absolute inset-0 h-full w-full object-cover" />
       <motion.div className="pointer-events-none absolute inset-0 bg-[#070910]" initial={{ opacity: 0 }} animate={{ opacity: phase === 'ui' ? 0.78 : 0 }} transition={{ duration: 0.9, ease }} />
 
@@ -64,9 +64,6 @@ export function GlassUnitView({ unit, hourIdx, setHourIdx, onBack }: { unit: str
           </motion.div>
         )}
       </AnimatePresence>
-      {/* 창을 지나는 순간의 따뜻한 빛 (파사드 줌에서 이어져요) */}
-      <motion.div className="pointer-events-none absolute inset-0 z-30" style={{ background: 'radial-gradient(60% 45% at 50% 40%, #fff6e8, #ffcf96 40%, #6b4a2c 75%, #1a1410)' }}
-        initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }} />
 
       {phase === 'ui' && (
         <div className="absolute inset-0 flex flex-col px-10 pb-[180px] pt-10 text-white">

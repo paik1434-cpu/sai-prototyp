@@ -13,9 +13,11 @@ export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_night.webp`
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
  * selected 가 정해지면 확대가 진행되고, 끝나면 onOpen(unit)이 불려요.
  */
-export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true }: {
+export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true, instant = false }: {
   hourIdx: number; selected: string | null; onSelect: (u: string | null) => void; onOpen: (u: string) => void;
   mine?: string; interactive?: (u: string) => boolean; zoom?: number;
+  /** 줌인 없이 바로 열기(키오스크: 누르면 곧장 블렌더 영상). onOpen 은 부르지 않아요 — 부모가 직접 열어요 */
+  instant?: boolean;
   /** 건물(지붕~로비)이 들어갈 화면 세로 범위(0~1). 주면 건물 전체가 보이게 맞추고 양옆은 흐린 렌더로 채워요 */
   fit?: [number, number];
   /** 층별 dB 배지 표시 */
@@ -34,7 +36,7 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   const iw = fit ? ih * ASPECT : dim.w;
   const left = (dim.w - iw) / 2;
   const top = fit ? dim.h * fit[0] - R0 * ih : dim.h * 0.472 - 0.493 * ih; // 건물 중심을 화면 가운데보다 약간 위에
-  const sel = selected ? P[selected] : null;
+  const sel = selected && !instant ? P[selected] : null;
   const ox = sel ? left + sel[0] * iw : dim.w / 2, oy = sel ? top + sel[1] * ih : dim.h / 2;
   const [hover, setHover] = useState<string | null>(null);
   const units = Object.keys(P);
@@ -42,17 +44,17 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   // 줌인(1.8초)이 끝나는 순간 집 화면을 열어요
   const openRef = useRef(onOpen); openRef.current = onOpen;
   useEffect(() => {
-    if (!selected) return;
+    if (!selected || instant) return;
     const id = setTimeout(() => openRef.current(selected), 1700);
     return () => clearTimeout(id);
-  }, [selected]);
+  }, [selected, instant]);
 
   return (
     <div ref={box} data-dim={`${dim.w}x${dim.h}`} className="absolute inset-0 overflow-hidden bg-[#0a0b12]" style={{ perspective: 1400 }}>
       {fit && (
         <motion.img src={FACADE_SRC} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-[28px] saturate-150 will-change-transform"
-          animate={selected ? { scale: 1.6, opacity: 0.4 } : { x: [0, 14, 0], y: [0, 8, 0] }}
-          transition={selected ? { duration: 1.05 } : { duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
+          animate={sel ? { scale: 1.6, opacity: 0.4 } : { x: [0, 14, 0], y: [0, 8, 0] }}
+          transition={sel ? { duration: 1.05 } : { duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
       )}
       {fit && <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,transparent,#080a12cc)]" />}
       <motion.div
@@ -112,7 +114,7 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
       </motion.div>
       {/* 창을 통과하는 순간의 빛 — 큰 이미지에 필터를 거는 대신 위에 빛 막을 겹쳐서 가볍게 */}
       <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 50% 36%, #fff6e8, #ffd9a8 45%, #c99b6a 80%)' }}
-        initial={false} animate={{ opacity: selected ? [0, 0, 1] : 0 }} transition={selected ? { duration: 1.8, times: [0, 0.65, 1], ease: 'easeIn' } : { duration: 0.3 }} />
+        initial={false} animate={{ opacity: sel ? [0, 0, 1] : 0 }} transition={sel ? { duration: 1.8, times: [0, 0.65, 1], ease: 'easeIn' } : { duration: 0.3 }} />
     </div>
   );
 }
