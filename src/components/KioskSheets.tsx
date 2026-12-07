@@ -182,9 +182,10 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
               </Pressable>
             ))}
           </div>
+          <p className="mt-7 text-[30px] font-bold text-white/80">무엇 때문에 조용한 시간이 필요한가요?</p>
           <Pressable whileTap={tap} onClick={() => setWriting(true)}
-            className="mt-5 w-full truncate rounded-[28px] border border-white/20 bg-black/30 px-7 py-5 text-left text-[30px]">
-            {why ? <span>{why}</span> : <span className="flex items-center gap-3 text-white/45"><Pencil size={30} /> 이유 (선택)</span>}
+            className="mt-3 w-full truncate rounded-[28px] border border-white/20 bg-black/30 px-7 py-6 text-left text-[32px]">
+            {why ? <span>{why}</span> : <span className="flex items-center gap-3 text-white/45"><Pencil size={30} /> 눌러서 이유 쓰기</span>}
           </Pressable>
           <Pressable whileTap={tap} onClick={() => { const c = CARE_SLOTS[slot]; propose(c.label, c.range, why || '함께 쉬는 시간', ME); setWhy(''); setProposing(false); show('제안했어요'); }}
             className="mt-5 w-full rounded-full bg-[#C9B8F5] py-6 text-[36px] font-bold text-[#0E0F11]">제안하기</Pressable>
@@ -201,6 +202,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
                   <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-[34px] bg-white/[0.07]"><Ico n={CARE_ICON[c.id] ?? 'night'} size={96} /></div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[54px] font-bold leading-tight">{c.label}</p>
+                    <p className="mt-1 truncate text-[26px] text-white/65">“{c.purpose}”</p>
                     <div className="mt-3 flex items-center gap-4">
                       <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/10">
                         <motion.span className="block h-full origin-left rounded-full bg-[#8FC7B1]" initial={{ scaleX: 0 }} animate={{ scaleX: c.count / max }} transition={{ duration: 0.8, ease, delay: 0.2 + i * 0.08 }} />
@@ -213,6 +215,11 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
               );
             })}
           </div>
+          <Pressable whileTap={tap} data-sfx="open" onClick={() => { setProposing(true); setWriting(true); }}
+            className="mb-6 mt-6 flex shrink-0 items-center gap-5 rounded-[36px] border-2 border-dashed border-[#C9B8F5]/50 bg-[#C9B8F5]/[0.06] px-8 py-6 text-left">
+            <Pencil size={40} className="shrink-0 text-[#C9B8F5]" />
+            <span className="min-w-0"><b className="block text-[32px]">필요한 시간이 따로 있나요?</b><span className="text-[26px] text-white/60">왜 조용히 해야 하는지 적고 제안해요</span></span>
+          </Pressable>
           {pick !== null && care[pick].joinedBy.includes(ME) ? (
             <Pressable whileTap={tap} data-sfx="back" onClick={() => { leave(care[pick].id, ME); show('함께하기를 취소했어요'); }}
               className="mt-auto flex items-center justify-center gap-4 rounded-full border-2 border-white/30 py-8 text-[42px] font-bold text-white/85">
@@ -241,7 +248,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
         )}
       </AnimatePresence>
       <AnimatePresence>
-        {writing && <TextComposer title="배려시간이 필요한 이유" placeholder="예) 시험 기간이라 밤에 조용한 시간이 필요해요" suggestions={CARE_SUGGEST} gentle={false}
+        {writing && <TextComposer title="무엇 때문에 조용한 시간이 필요한가요?" placeholder="예) 시험 기간이라 밤에는 조용히 해 주세요" suggestions={CARE_SUGGEST} gentle={false}
           onClose={() => setWriting(false)} onDone={(t) => { setWhy(t); setWriting(false); }} doneLabel="완료" />}
       </AnimatePresence>
     </Frame>

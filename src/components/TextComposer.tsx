@@ -49,12 +49,12 @@ export function TextComposer({ title, placeholder, suggestions, onDone, onClose,
         </div>
 
         {/* 쓴 글 */}
-        <div className="mt-4 rounded-[28px] border border-white/20 bg-black/40" style={{ padding: px(24), minHeight: px(130) }}>
-          <p className="whitespace-pre-wrap break-keep leading-snug" style={{ fontSize: px(36) }}>
-            {text || <span className="text-white/35">{placeholder}</span>}
-            <span className="ml-0.5 inline-block w-[3px] animate-pulse bg-[#C9B8F5] align-middle" style={{ height: px(40) }} />
-          </p>
-        </div>
+        {/* 쓴 글 — 실제 입력칸이라 PC 키보드(한글 입력)로도, 아래 화면 키보드로도 쓸 수 있어요 */}
+        <textarea autoFocus value={text} placeholder={placeholder} rows={2} aria-label={title}
+          onChange={(e) => setTokens(Array.from(e.target.value))}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (nice) onDone(nice); } }}
+          className="mt-4 w-full resize-none rounded-[28px] border border-white/20 bg-black/40 leading-snug text-white outline-none placeholder:text-white/35 focus:border-[#C9B8F5]/70"
+          style={{ padding: px(24), minHeight: px(130), fontSize: px(36) }} />
 
         {/* 다듬은 문장 미리보기 */}
         {changed && (

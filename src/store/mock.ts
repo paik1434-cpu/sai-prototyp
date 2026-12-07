@@ -57,9 +57,9 @@ export const initialState = (): SharedState => ({
   weeklyDiscomfort: { '18': 1, '19': 1, '20': 2, '21': 5, '22': 4, '23': 1 },
   signals: [],
   careTimes: [
-    { id: 'C-1', label: '밤 10~11시', range: '22:00–23:00', purpose: '휴식 요청', count: 9, joinedBy: [] },
-    { id: 'C-2', label: '오후 2~3시', range: '14:00–15:00', purpose: '낮잠 요청', count: 4, joinedBy: [] },
-    { id: 'C-3', label: '아침 7시 전', range: '05:00–07:00', purpose: '수면 요청', count: 6, joinedBy: [] },
+    { id: 'C-1', label: '밤 10~11시', range: '22:00–23:00', purpose: '수험생이 있어 밤에는 조용히 해 주세요', count: 9, joinedBy: [] },
+    { id: 'C-2', label: '오후 2~3시', range: '14:00–15:00', purpose: '아기가 낮잠 자는 시간이에요', count: 4, joinedBy: [] },
+    { id: 'C-3', label: '아침 7시 전', range: '05:00–07:00', purpose: '교대 근무라 이른 아침엔 자고 있어요', count: 6, joinedBy: [] },
   ],
   laundryShift: false,
   version: 0,
