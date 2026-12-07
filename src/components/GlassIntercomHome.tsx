@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ChevronRight, Compass, HeartHandshake, MessageCircleQuestion, Moon, Send, Volume2 } from 'lucide-react';
+import { Activity, ArrowUpRight, BellRing, Check, ChevronRight, ClipboardList, Compass, ExternalLink, EyeOff, HeartHandshake, Lock, MessageCircleQuestion, Moon, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import { DbGauge } from './DbGauge';
 import { UnitStage } from './UnitStage';
@@ -35,7 +35,7 @@ const EVENTS: Record<string, [string, string, number][]> = {
 function RecentTile({ unit, i, go, limit = 3 }: { unit: string; i: number; go: Go; limit?: number }) {
   return (
     <Tile i={i} className="flex min-h-0 flex-1 flex-col">
-      <p className="flex items-center justify-between text-[17px] font-bold text-white/60">오늘 크게 기록된 소리
+      <p className="flex items-center justify-between text-[17px] font-bold text-white/60"><span className="flex items-center gap-2"><Activity size={20} /> 오늘</span>
         <button onClick={() => go('log')} className="flex items-center text-[16px] text-white/70">기록 <ArrowUpRight size={18} /></button></p>
       <ul className="mt-2 flex min-h-0 flex-1 flex-col justify-around gap-1 overflow-hidden">
         {EVENTS[unit].slice(0, limit).map(([t, l, v]) => (
@@ -108,7 +108,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
         </div>
         {/* 시간대별 막대 = 시간 선택 */}
         <div className="mx-5 mb-5 rounded-[28px] border border-white/10 bg-white/[0.06] px-5 pb-3 pt-3">
-          <p className="flex items-center gap-2 text-[17px] font-bold text-white/65"><Volume2 size={20} /> 시간대별 최고 데시벨 · 막대를 누르면 그 시간을 봐요</p>
+          <p className="flex items-center gap-2 text-[17px] font-bold text-white/65"><Volume2 size={20} /> 시간대별 dB</p>
           <div className="relative mt-1 flex h-[118px] items-end gap-3" role="radiogroup" aria-label="시간대">
             <span className="absolute left-0 right-0 border-t-2 border-dashed border-white/25" style={{ bottom: ((THRESHOLD - 28) / 35) * BAR }} />
             {hours.map((v, i) => (
@@ -136,9 +136,9 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
           ) : <span className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(70% 80% at 20% 100%, ${col}55, transparent)` }} />}
           <div className="relative shrink-0"><DbGauge db={dbs[room]} size={190} label={ROOM_LABEL[room]} /></div>
           <div className="relative min-w-0">
-            <p className="text-[17px] font-bold text-white/60">소리 방향</p>
+            <p className="text-[17px] font-bold text-white/60">방향</p>
             <p className="flex items-center gap-1.5 text-[22px] font-bold leading-tight text-peach"><Compass size={22} className="shrink-0" />{mode === 'upstairs' ? '우리 집 안' : DIRECTION[unit]}</p>
-            <p className="mt-2 text-[15px] leading-snug text-white/55">소리는 저장하지 않고 크기(dB)만 기록해요</p>
+            <p className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[15px] font-bold text-white/70"><Lock size={15} /> dB만 기록</p>
           </div>
         </motion.div>
         {mode === 'downstairs' && mine && <DownTiles c={mine} go={go} toast={toast} />}
@@ -160,13 +160,12 @@ function Tile({ i, className = '', children, onClick, pink }: { i: number; class
 
 /* 702 아랫집: 민원 4단계 + 배려 답장 + 배려 신호 */
 function DownTiles({ c, go, toast }: { c: Complaint; go: Go; toast: (m: string) => void }) {
-  const send = useSai((s) => s.sendSignal);
   const ack = useSai((s) => s.acknowledge);
   const replied = c.step === 'replied' || c.step === 'closed';
   return (
     <>
       <Tile i={2} onClick={() => go('complaint')} className={c.step === 'replied' && !c.acknowledged ? 'ring-2 ring-orange/70' : ''}>
-        <p className="flex items-center justify-between text-[17px] font-bold text-white/60">층간소음 민원 진행 <ChevronRight size={22} /></p>
+        <p className="flex items-center justify-between text-[17px] font-bold text-white/60"><span className="flex items-center gap-2"><ClipboardList size={20} /> 민원</span><ChevronRight size={22} /></p>
         <p className="mt-0.5 text-[24px] font-bold leading-tight">{STEP_TITLE[c.step]}</p>
         <div className="mt-3"><StepTracker complaint={c} size="sm" /></div>
       </Tile>
@@ -178,12 +177,7 @@ function DownTiles({ c, go, toast }: { c: Complaint; go: Go; toast: (m: string) 
             className={`mt-3 rounded-full py-3.5 text-[21px] font-bold active:scale-95 ${c.acknowledged ? 'bg-white/50' : 'bg-[#0E0F11] text-white'}`}>{c.acknowledged ? '확인 완료 · 고마워요' : '확인했어요'}</button>
         </Tile>
       ) : (
-        <Tile i={3} pink className="flex flex-col">
-          <p className="flex items-center gap-2 text-[17px] font-bold"><Moon size={22} /> 배려 신호 · 배려등</p>
-          <p className="mt-1 text-[24px] font-bold leading-snug">지금 위층에 ‘잠시 조용히’를 부드럽게 알려요</p>
-          <button data-sfx="send" onClick={() => toast(send('702', '잠시 조용히 부탁해요') ? '신호를 보냈어요 · 익명으로 전해져요' : '위층이 확인하면 다시 보낼 수 있어요')}
-            className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#0E0F11] py-3.5 text-[21px] font-bold text-white active:scale-95"><Send size={20} /> 신호 보내기 · 익명</button>
-        </Tile>
+        <SignalTile toast={toast} />
       )}
     </>
   );
@@ -290,5 +284,35 @@ function BuildingCompare({ unit, hourIdx, onHome }: { unit: string; hourIdx: num
         <button onClick={onHome} className="whitespace-nowrap rounded-full bg-white px-5 py-2 text-[18px] font-bold text-[#0E0F11]">우리 집 보기</button>
       </div>
     </div>
+  );
+}
+
+/** 아랫집 → 윗집 ‘쉿’ 신호 (홍보 영상 04 장면): 큰 종 버튼 하나. 보내면 링이 퍼지고, 윗집 월패드(#/intercom/802)에 🔔 만 떠요 */
+function SignalTile({ toast }: { toast: (m: string) => void }) {
+  const send = useSai((s) => s.sendSignal);
+  const sig = useSai((s) => s.signals.find((x) => x.to === '802'));
+  const waiting = !!sig && !sig.seen;
+  const [ring, setRing] = useState(0);
+  return (
+    <Tile i={3} pink className="flex items-center gap-5">
+      <motion.button data-sfx="send" whileTap={{ scale: 0.9 }} aria-label="윗집에 조용히 신호 보내기"
+        onClick={() => { if (send('702', '잠시 조용히 부탁해요')) { setRing((r) => r + 1); toast('보냈어요 · 익명'); } else toast('윗집이 확인하면 다시 보낼 수 있어요'); }}
+        className="relative flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-full bg-[#0E0F11] text-white">
+        {[0, 0.25].map((d) => ring > 0 && (
+          <motion.span key={`${ring}-${d}`} className="pointer-events-none absolute inset-0 rounded-full border-4 border-[#0E0F11]"
+            initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 1.9, opacity: 0 }} transition={{ duration: 0.9, delay: d }} />
+        ))}
+        {waiting ? <Check size={52} strokeWidth={3} /> : <BellRing size={52} />}
+      </motion.button>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 text-[26px] font-bold leading-tight"><Moon size={24} /> {waiting ? '보냈어요' : '쉿 신호'}</p>
+        <p className="mt-1 flex items-center gap-2 text-[17px] font-bold opacity-70"><EyeOff size={18} /> 익명 · 윗집 월패드</p>
+      </div>
+      <a href="#/intercom/802" target="_blank" rel="noreferrer" aria-label="윗집 월패드 화면 열기" data-sfx="open"
+        className="group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/50 focus-visible:outline-2">
+        <ExternalLink size={22} />
+        <span role="tooltip" className="pointer-events-none absolute bottom-full right-0 mb-2 hidden whitespace-nowrap rounded-full bg-[#0E0F11] px-3 py-1 text-[14px] font-bold text-white group-hover:block group-focus-visible:block">윗집 월패드 열기</span>
+      </a>
+    </Tile>
   );
 }

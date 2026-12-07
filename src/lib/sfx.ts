@@ -3,7 +3,7 @@
  * 버튼에 data-sfx="open|back|send|select|none" 을 붙이면 그 소리, 없으면 기본 'tap'.
  * 주소에 ?sound=0 을 붙이면 꺼져요.
  */
-export type Sfx = 'tap' | 'select' | 'open' | 'back' | 'send' | 'zoom';
+export type Sfx = 'tap' | 'select' | 'open' | 'back' | 'send' | 'zoom' | 'bell' | 'pop';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -60,6 +60,10 @@ export function play(kind: Sfx) {
         tone(1175, t, 0.16, 0.13, 'sine'); tone(784, t + 0.06, 0.22, 0.12, 'sine'); break;
       case 'send': // 휙 + 맑은 종
         noise(t, 0.28, 0.12, 600, 5000); tone(1568, t + 0.16, 0.45, 0.13); tone(2093, t + 0.22, 0.5, 0.08); break;
+      case 'bell': // 띠링: 반짝이는 두 번 울림
+        [0, 0.32].forEach((d) => { tone(1760, t + d, 0.9, 0.14); tone(2637, t + d + 0.04, 0.8, 0.08); tone(3520, t + d + 0.08, 0.5, 0.04); }); break;
+      case 'pop': // 말풍선 톡
+        tone(880, t, 0.08, 0.12, 'sine', 1760); break;
       case 'zoom': // 줌인할 때 낮게 깔리는 숨
         noise(t, 0.9, 0.09, 250, 1800); tone(196, t, 0.9, 0.07, 'sine', 392); break;
     }

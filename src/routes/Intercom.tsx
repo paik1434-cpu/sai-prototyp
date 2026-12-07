@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BellRing, ChevronLeft, ClipboardList, Ear, Home as HomeIcon, MessageCircleQuestion, Radio, Sparkles, WashingMachine } from 'lucide-react';
+import { BellRing, ChevronLeft, ClipboardList, Ear, EyeOff, Home as HomeIcon, Lock, MessageCircleQuestion, MousePointerClick, Radio, Sparkles, WashingMachine } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { UpstairsPad } from '../components/UpstairsPad';
 import { DeviceFrame } from '../components/DeviceFrame';
 import { Icon3D, ReportFlow } from '../components/ReportFlow';
 import { Megaphone } from 'lucide-react';
@@ -36,7 +37,13 @@ const TITLE: Record<Step, string> = {
 };
 
 export default function Intercom() {
-  // 기기는 우리 집(702) 인터폰 하나만 — 다른 호수 주소로 와도 702로 열어요
+  // 기기는 우리 집(702) 인터폰 — 802 주소는 영상 속 '윗집 거실 월패드'(신호 알림만) 화면이에요
+  const { unit } = useParams();
+  if (unit === '802') return (
+    <DeviceFrame width={1304} height={947} kind="intercom" label="802호 월패드 · 윗집">
+      <UpstairsPad />
+    </DeviceFrame>
+  );
   const u = '702';
   return (
     <DeviceFrame width={1304} height={947} kind="intercom" label={`${u}호 인터폰 · ${UNIT_INFO[u].role}`}>
@@ -75,8 +82,7 @@ function IntercomScreen({ unit }: { unit: string }) {
   return (
     <div className="relative h-full overflow-hidden bg-[#080a12] text-white">
       {/* 흐린 배경: 우리 집 렌더를 크게 깔아 유리 뒤에 색이 비치게 */}
-      <motion.img src={UNIT_SRC} alt="" aria-hidden initial={{ scale: 2.2, rotate: -5 }} animate={{ scale: 2.6, rotate: 0 }} transition={{ duration: 1.6, ease: 'easeOut' }}
-        className="pointer-events-none absolute left-1/2 top-[10%] w-[1100px] -translate-x-1/2 opacity-70 blur-[44px] saturate-150 will-change-transform" />
+      <img src={UNIT_SRC} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[10%] w-[1100px] -translate-x-1/2 scale-[2.6] opacity-70 blur-[44px] saturate-150" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#080a12]/40 via-transparent to-[#080a12]/80" />
 
       {/* 왼쪽 아이콘 레일 */}
@@ -127,7 +133,7 @@ function IntercomScreen({ unit }: { unit: string }) {
             )}</div>
         )}
         <div className="glass flex items-center gap-4 rounded-full border border-white/20 px-6 py-2.5">
-          {tab === 'home' && <span className="whitespace-nowrap text-[18px] text-white/70">우리 집 {unit}호 · {UNIT_INFO[unit].role}</span>}
+          {tab === 'home' && <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C9B8F5]/15 px-3 py-1 text-[17px] font-bold text-[#C9B8F5]"><Lock size={17} /> 우리 집만</span>}
           <span className="whitespace-nowrap text-[18px] text-white/60">12월 3일 수</span>
           <span className="num text-[30px] font-bold leading-none">22:45</span>
         </div>
@@ -251,7 +257,7 @@ function ComplaintDown({ c, toast }: { c: Complaint; toast: (m: string) => void 
             </div>
           </Card>
         )}
-        <p className="mt-auto text-[22px] text-sub">보낸 세대는 위층에 표시되지 않아요</p>
+        <p className="mt-auto flex items-center gap-2 text-[22px] text-sub"><EyeOff size={24} /> 익명</p>
       </div>
       <Card className="flex w-[330px] shrink-0 flex-col p-6">
         <p className="text-[20px] font-bold text-sub">보낸 내용</p>
@@ -298,7 +304,7 @@ function ComplaintUp({ c, unit, toast }: { c?: Complaint; unit: string; toast: (
                 <p className="mt-1 text-[28px]">{SOUNDS[c.soundType].label} 소리 · 관리사무소 확인됨</p>
               </div>
             </Card>
-            <p className="mt-3 text-[22px] text-sub">보낸 세대는 표시되지 않아요. 답장도 익명으로 전해져요.</p>
+            <p className="mt-3 flex items-center gap-2 text-[22px] text-sub"><EyeOff size={24} /> 익명</p>
             <Card className="mt-4 flex items-center gap-6 px-7 py-4">
               <div className="shrink-0">
                 <p className="text-[18px] font-bold text-sub">같은 시간, 우리 집 기록</p>
@@ -315,7 +321,7 @@ function ComplaintUp({ c, unit, toast }: { c?: Complaint; unit: string; toast: (
             </Card>
             {c.step === 'delivered' || c.step === 'escalate' ? (
               <div className="mt-auto">
-                <p className="mb-3 text-[22px] font-bold text-sub">답장 보내기 · 익명으로 전해져요</p>
+                <p className="mb-3 flex items-center gap-2 text-[22px] font-bold text-sub">답장 <EyeOff size={22} /></p>
                 <div className="grid grid-cols-4 gap-3">
                   {([['sorry', 'care', '죄송해요'], ['careful', 'done', '조심할게요'], ['notMe', 'unknown', '그 시간엔 없었어요']] as const).map(([t, ic, l], i) => (
                     <motion.button key={t} whileTap={{ scale: 0.94 }} data-sfx="send" onClick={() => send(t)}
@@ -336,13 +342,13 @@ function ComplaintUp({ c, unit, toast }: { c?: Complaint; unit: string; toast: (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <BellRing size={64} className="text-sub" />
             <p className="mt-4 text-[40px] font-bold">받은 내용이 없어요</p>
-            <p className="mt-2 text-[24px] text-sub">관리사무소가 확인한 내용만 이곳에 도착해요</p>
+            
           </div>
         )}
       </div>
       <Card className="flex w-[440px] shrink-0 flex-col p-7">
         <p className="text-[20px] font-bold text-sub">이번 주, 아랫집이 불편했던 시간</p>
-        <p className="mt-1 text-[16px] text-sub">불편 응답 횟수예요 · 소리 크기가 아니에요</p>
+        
         <div className="mt-4 flex-1"><DiscomfortChart data={weekly} height={380} /></div>
         <button role="switch" aria-checked={shift} onClick={() => { setShift(!shift); if (!shift) toast('세탁 · 청소 알림을 옮겼어요'); }}
           className="mt-5 flex items-center justify-between gap-4 rounded-[22px] bg-well p-5 text-left">
@@ -384,7 +390,7 @@ function PostTab({ unit, toast }: { unit: string; toast: (m: string) => void }) 
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="flex items-center gap-2 text-[24px] font-bold text-lavender"><Ear size={28} /> 사이포스트 · 같은 소리 확인</p>
         <h1 className="mt-2 text-[56px] font-bold leading-tight"><span className="num">{post.at}</span>쯤 {post.sound},<br />같은 시간에 들으셨나요?</h1>
-        <p className="mt-3 text-[24px] text-sub">같은 라인 이웃에게만 익명으로 물어봐요</p>
+        <p className="mt-3 flex items-center gap-2 text-[24px] text-sub"><EyeOff size={26} /> 같은 라인 · 익명</p>
         {!answered ? (
           <div className="mt-8 grid grid-cols-3 gap-4">
             <button onClick={() => pick('heard')} className="rounded-[28px] bg-sage py-8 text-[32px] font-bold text-sage-dark">저도 들었어요</button>
@@ -412,7 +418,7 @@ function PostTab({ unit, toast }: { unit: string; toast: (m: string) => void }) 
             </li>
           ))}
         </ul>
-        <p className="mt-auto text-[16px] text-sub">새 질문은 1F 패널이나 사이 앱에서 할 수 있어요</p>
+        
       </Card>
     </div>
   );
@@ -437,7 +443,7 @@ function LogTab({ unit }: { unit: string }) {
       <Card className="flex-1 p-7">
         <div className="flex items-baseline justify-between">
           <p className="text-[26px] font-bold">오늘, 시간대별 소리 크기</p>
-          <p className="text-[18px] text-sub">막대를 누르면 그 시간을 볼 수 있어요</p>
+          <p className="flex items-center gap-1.5 text-[18px] text-sub"><MousePointerClick size={20} /> 막대</p>
         </div>
         <div className="mt-6"><DayDbChart data={data} height={300} highlight={h} onPick={setH} fontSize={20} /></div>
       </Card>

@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Building2, Check, EyeOff, Heart, House, RotateCcw, Volume2 } from 'lucide-react';
+import { ArrowRight, BedDouble, BellRing, Building2, Check, ClipboardList, EyeOff, Heart, House, Layers, Lock, MessageCircleQuestion, MessagesSquare, Moon, RotateCcw, Users, Volume2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { useComplaint, useSai } from '../store/useSaiStore';
-import { stepIndex } from '../components/StepTracker';
-import { DbGauge } from '../components/DbGauge';
+import { useSai } from '../store/useSaiStore';
 import { SaiMark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
@@ -25,14 +23,14 @@ const rise = (i: number) => ({
  */
 export default function Launcher() {
   const reset = useSai((s) => s.reset);
-  const c = useComplaint();
-  const i = c ? stepIndex(c.step) : -1;
-  const got = useSai((s) => s.complaints.find((x) => x.toUnit === '702'));
+  const sent = useSai((s) => s.signals.find((x) => x.to === '802'));
+  const joined = useSai((s) => s.careTimes.some((x) => x.joinedBy.includes('702')));
+  // 홍보 영상과 같은 순서: 아랫집 신호 → 윗집 월패드 알림 → 키오스크 배려시간 → 창문마다 말풍선
   const flow = [
-    ['보기', '엘리베이터에서 우리 동 소리를 봐요', '/kiosk?sheet=floor', true],
-    ['전하기', '인터폰에서 얼굴 없이 부드러운 말로', '/intercom/702?tab=complaint&report=1', i >= 0],
-    ['이어 주기', '관리사무소가 확인하고 위층에 전해요', '/intercom/702?tab=complaint&view=sent', c?.step === 'replied' || c?.step === 'closed'],
-    ['답하기', '받은 마음에 배려로 답장해요', '/intercom/702?tab=complaint&view=got', got?.step === 'replied'],
+    [<BellRing size={16} />, '신호', '/intercom/702', !!sent],
+    [<House size={16} />, '윗집 알림', '/intercom/802', !!sent?.seen],
+    [<Moon size={16} />, '배려시간', '/kiosk?sheet=care', joined],
+    [<MessagesSquare size={16} />, '창문 말풍선', '/kiosk', joined],
   ] as const;
 
   return (
@@ -69,21 +67,29 @@ export default function Launcher() {
         {/* 두 기기 + 지금 소리 + 흐름 */}
         <div className="mt-8 grid gap-4 md:mt-7 md:min-h-0 md:flex-1 md:grid-cols-12 md:grid-rows-[minmax(0,0.68fr)_minmax(0,1.32fr)]">
           <DeviceCard i={4} to="/show/kiosk?frame=0" className="md:col-span-5 md:row-span-2"
-            tag="모두가 함께 보는 화면" title="엘리베이터 키오스크" desc="우리 동 소리 지도 · 층별 오늘 소리 · 사이포스트 · 배려시간"
+            tag={<><Users size={15} /> 공용 · 모두가 봐요</>} title="엘리베이터 키오스크" feats={[[<Building2 size={18} />, '우리 동'], [<Layers size={18} />, '층 평균'], [<MessageCircleQuestion size={18} />, '사이포스트'], [<Moon size={18} />, '배려시간']]}
             cta="키오스크 둘러보기">
             <img src={FACADE_SRC} alt="" aria-hidden decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_32%] transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
           </DeviceCard>
 
           <DeviceCard i={5} to="/show/intercom/702?frame=0" className="md:col-span-4 md:row-span-2"
-            tag="우리 집만 보는 화면" title="우리 집 인터폰" desc="방별 소리 · 민원 보내기와 받기 · 배려 답장과 신호"
+            tag={<><Lock size={15} /> 개인 · 우리 집만</>} title="우리 집 인터폰" feats={[[<BedDouble size={18} />, '방별 dB'], [<BellRing size={18} />, '신호'], [<ClipboardList size={18} />, '민원'], [<Heart size={18} />, '답장']]}
             cta="인터폰 둘러보기">
             <img src={UNIT_SRC} alt="" aria-hidden decoding="async" className="absolute -right-8 top-12 w-[122%] max-w-none transition-transform duration-700 ease-out group-hover:-translate-y-1.5" />
           </DeviceCard>
 
-          {/* 지금 우리 집 소리 */}
-          <motion.div {...rise(6)} className="flex min-h-0 items-center gap-3 rounded-[32px] border border-white/12 bg-[#11131c]/80 p-3 md:col-span-3">
-            <DbGauge db={47} size={150} label="지금" />
-            <span className="min-w-0"><b className="block text-[17px]">우리 집 거실</b><span className="text-[14px] leading-snug text-white/60">방마다 지금 소리를 인터폰에서 볼 수 있어요</span></span>
+          {/* 공용 vs 개인 — 무엇이 어디에 보이는지 아이콘으로 비교 */}
+          <motion.div {...rise(6)} className="flex min-h-0 flex-col justify-center gap-1.5 rounded-[32px] border border-white/12 bg-[#11131c]/80 px-4 py-3 md:col-span-3">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 text-center text-[13px] font-bold text-white/55">
+              <span className="flex items-center justify-center gap-1"><Users size={14} />키오스크</span><span /><span className="flex items-center justify-center gap-1"><Lock size={14} />인터폰</span>
+            </div>
+            {([[<Layers size={18} />, '층 평균', <BedDouble size={18} />, '방별', 'dB'], [<MessageCircleQuestion size={18} />, '함께 묻기', <ClipboardList size={18} />, '민원', '말'], [<Moon size={18} />, '배려시간', <BellRing size={18} />, '신호', '배려']] as const).map(([a, al, b, bl, mid]) => (
+              <div key={mid} className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2">
+                <span className="flex items-center justify-center gap-1.5 rounded-full bg-[#8FC7B1]/12 py-1.5 text-[14px] font-bold text-[#8FC7B1]">{a}{al}</span>
+                <span className="text-[12px] text-white/40">{mid}</span>
+                <span className="flex items-center justify-center gap-1.5 rounded-full bg-[#C9B8F5]/14 py-1.5 text-[14px] font-bold text-[#C9B8F5]">{b}{bl}</span>
+              </div>
+            ))}
           </motion.div>
 
           {/* 서비스 흐름 */}
@@ -94,13 +100,13 @@ export default function Launcher() {
                 className="flex h-8 w-8 items-center justify-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white active:scale-90"><RotateCcw size={15} /></button>
             </div>
             <ol className="mt-1.5 flex min-h-0 flex-1 flex-col justify-between">
-              {flow.map(([t, d, to, ok], k) => (
+              {flow.map(([ic, t, to, ok], k) => (
                 <li key={t}>
                   <Link to={to} data-sfx="open" className="flex items-center gap-3 rounded-[14px] px-1.5 py-1 transition hover:bg-white/[0.06] active:scale-[0.98]">
                     <span className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${ok ? 'bg-[#8FC7B1] text-[#07080d]' : 'bg-white/10 text-white/65'}`}>
                       {ok ? <Check size={14} strokeWidth={3} /> : k + 1}
                     </span>
-                    <span className="min-w-0 leading-snug"><b className="block text-[15px]">{t}</b><span className="text-[14px] text-white/60 [@media(max-height:820px)]:hidden">{d}</span></span>
+                    <span className="flex items-center gap-2 text-[15px] font-bold"><span className="text-white/60">{ic}</span>{t}</span>
                   </Link>
                 </li>
               ))}
@@ -110,9 +116,9 @@ export default function Launcher() {
 
         {/* 지키는 약속 */}
         <motion.ul {...rise(8)} className="mt-4 grid shrink-0 gap-3 md:grid-cols-3">
-          <Promise icon={<EyeOff size={20} />} title="누가 보냈는지 보이지 않아요" desc="받는 집 화면에는 보낸 집 호수가 나오지 않아요" />
-          <Promise icon={<Volume2 size={20} />} title="소리는 크기만 다뤄요" desc="소리 자체는 저장하지 않고 데시벨(dB)만 보여요" />
-          <Promise icon={<Heart size={20} />} title="비난 대신 부드러운 말로" desc="보내기 전에 문장을 다듬어 마음이 다치지 않게 해요" />
+          <Promise icon={<EyeOff size={20} />} title="익명" desc="받는 집엔 보낸 호수가 안 보여요" />
+          <Promise icon={<Volume2 size={20} />} title="dB만" desc="소리는 저장하지 않아요" />
+          <Promise icon={<Heart size={20} />} title="부드러운 말" desc="보내기 전에 말을 다듬어요" />
         </motion.ul>
       </div>
     </div>
@@ -127,17 +133,17 @@ function NavLink({ to, icon, children }: { to: string; icon: ReactNode; children
   );
 }
 
-function DeviceCard({ i, to, className = '', tag, title, desc, cta, children }: {
-  i: number; to: string; className?: string; tag: string; title: string; desc: string; cta: string; children: ReactNode;
+function DeviceCard({ i, to, className = '', tag, title, feats, cta, children }: {
+  i: number; to: string; className?: string; tag: ReactNode; title: string; feats: readonly (readonly [ReactNode, string])[]; cta: string; children: ReactNode;
 }) {
   return (
     <motion.div {...rise(i)} className={`group relative min-h-[340px] overflow-hidden md:min-h-0 rounded-[32px] border border-white/12 bg-[#0d0f17] ${className}`}>
       {children}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/35 to-transparent" />
-      <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-[#07080d]/70 px-3.5 py-1.5 text-[14px] font-bold text-white/85">{tag}</span>
+      <span className="absolute left-5 top-5 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#07080d]/70 px-3.5 py-1.5 text-[14px] font-bold text-white/85">{tag}</span>
       <div className="absolute inset-x-6 bottom-6">
         <p className="text-[28px] font-bold leading-tight">{title}</p>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-white/68">{desc}</p>
+        <div className="mt-2.5 flex flex-wrap gap-2">{feats.map(([ic, l]) => <span key={l} className="flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[14px] font-bold text-white/90">{ic}{l}</span>)}</div>
         <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-[#0E0F11] transition group-hover:gap-2.5">
           {cta} <ArrowRight size={16} />
         </span>

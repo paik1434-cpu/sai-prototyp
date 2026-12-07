@@ -11,6 +11,8 @@ import { useBackHandler } from '../lib/nav';
 import { play } from '../lib/sfx';
 import { CareSheet, CounselSheet, FloorSheet, PostSheet } from '../components/KioskSheets';
 import { FLOOR_HOURS } from '../store/mock';
+import { useSai } from '../store/useSaiStore';
+import { Hand, Users } from 'lucide-react';
 
 type Sheet = null | 'floor' | 'post' | 'care' | 'counsel';
 
@@ -36,9 +38,13 @@ function KioskScreen() {
   useEffect(() => { const u = qs.get('auto'); if (!u) return; const id = setTimeout(() => { play('zoom'); enter(u); }, 1500); return () => clearTimeout(id); }, [qs]);
   useBackHandler(!!open || !!sel, back);
   useBackHandler(!!sheet, () => setSheet(null));
+  // 배려시간에 함께하면 정면 창문마다 말풍선 (층마다 하나, 열을 엇갈려서 겹치지 않게 · 우리 집 702 포함)
+  const joined = useSai((s) => s.careTimes.find((c) => c.joinedBy.includes('702')));
+  const bubbleUnits = joined ? Array.from({ length: 11 }, (_, i) => 12 - i).map((f, i) => (f === 7 ? '702' : `${f}0${[1, 3, 2, 4][i % 4]}`)).slice(0, Math.min(11, joined.count)) : [];
+  useEffect(() => { if (joined && !sheet) { const ids = bubbleUnits.map((_, i) => setTimeout(() => play('pop'), 300 + i * 120)); return () => ids.forEach(clearTimeout); } }, [!!joined, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
-      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant />
+      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant bubbles={joined && !sheet ? { units: bubbleUnits, label: joined.label } : undefined} />
       {/* 영상을 미리 받아 두어 누르는 즉시 재생돼요 */}
       {!open && <video src={WINDOW_VIDEO} preload="auto" muted playsInline aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />}
       {/* 상단 바 */}
@@ -46,9 +52,9 @@ function KioskScreen() {
         <div className="flex items-center gap-5">
           <SaiMark size={84} />
           <div>
-          <p className="text-[22px] font-bold text-lavender">사이 · 7동 엘리베이터 홀</p>
+          <p className="flex items-center gap-2 text-[22px] font-bold text-[#8FC7B1]"><Users size={22} /> 공용 · 7동 엘리베이터 홀</p>
           <p className="text-[30px] font-bold">{open ? `${open}호` : '우리 동 소리 지도'}</p>
-          {!open && <p className="text-[20px] text-white/60">창문을 누르면 그 집으로 줌인 · 크기(dB)만 보여요</p>}
+          {!open && <p className="flex items-center gap-2 text-[20px] text-white/60"><Hand size={20} /> 창문 누르기 · dB만</p>}
           </div>
         </div>
         <div className="flex items-center gap-6 text-[22px]">
