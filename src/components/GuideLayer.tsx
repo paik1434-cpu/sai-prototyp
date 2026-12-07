@@ -1,16 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, BookOpen, Building2, Check, ChevronsRight, Hand, House, Lock, RotateCcw, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronsRight, Hand, House, Lock, RotateCcw, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CHAPTERS, STEPS, chSteps, enterChapter, markSeen, prepareStep, replayChapter, setGuide, skipChapter, unsee, useGuide, type Step } from '../lib/guide';
 
 export const GUIDE_BAR_H = 112;
 const ease = [0.22, 1, 0.36, 1] as const;
-const CH_ICON: ReactNode[] = [<House size={22} />, <Building2 size={22} />];
 
 /**
  * 기기별 튜토리얼 레이어 (기기 화면 위에 겹쳐요).
- * 흐름: 장 카드 → 기능 설명(화면은 잠깐 잠금) → “이제 자유롭게 눌러 보세요” → 아래 [다음]으로 다음 기기.
+ * 흐름: 기능 설명(화면은 잠깐 잠금) → “이제 자유롭게 눌러 보세요” → 아래 [다음]으로 다음 기기.
  * 속도(Intro.js·Shepherd·애플 ‘새로운 기능’ 안내 참고): [다음]을 누르면
  *   ① 설명 카드가 먼저 사라지고 ② 빛 테두리가 다음 기능으로 천천히 미끄러져 가고
  *   ③ 도착한 뒤 한 박자 쉬었다가 ④ 새 설명이 제목 → 본문 → 버튼 순서로 떠올라요.
@@ -25,20 +24,9 @@ export function GuideLayer() {
   const list = chSteps(g.chapter);
   const pos = step ? list.findIndex(([, i]) => i === g.cur) : -1;
 
-  // 장 카드: 기기에 처음 들어올 때 (날아 들어오는 영상이 끝난 뒤)
-  const [card, setCard] = useState(false);
-  // 설명이 남아 있으면 장 카드에서 ‘설명 보며 / 자유롭게’를 고르게 해요 (고를 때까지 기다려요)
-  const [choose, setChoose] = useState(false);
-  const shown = useRef<number>(-1);
-  const freeRef = useRef(g.free); freeRef.current = g.free;
-  useEffect(() => {
-    if (!g.on || !here || shown.current === g.chapter) return;
-    shown.current = g.chapter;
-    let hide = 0;
-    const show = () => { if (document.documentElement.dataset.intro === '1') { wait = window.setTimeout(show, 300); return; } const pick = !freeRef.current; setChoose(pick); setCard(true); if (!pick) hide = window.setTimeout(() => setCard(false), 2600); };
-    let wait = window.setTimeout(show, 50);
-    return () => { clearTimeout(wait); clearTimeout(hide); };
-  }, [g.on, here, g.chapter]);
+
+  // 장 카드(CHAPTER n)는 쓰지 않아요: 기기에 들어가면 바로 설명 또는 자유롭게
+  const card = false;
 
   // 짚을 곳 찾기 (가볍게 0.25초마다)
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -84,7 +72,7 @@ export function GuideLayer() {
 
   if (!g.on) return null;
   const toNext = () => nav(enterChapter(g.chapter + 1));
-  const restart = () => { shown.current = -1; nav(prepareStep(0)); };
+  const restart = () => nav(prepareStep(0));
   const tour = !!step && here && !card;
 
   return (
@@ -110,35 +98,6 @@ export function GuideLayer() {
         )}
       </AnimatePresence>
 
-      {/* 장 카드 */}
-      <AnimatePresence>
-        {card && (
-          <motion.div key={g.chapter} onClick={() => !choose && setCard(false)} aria-label={choose ? undefined : '안내 닫기'} role={choose ? 'dialog' : 'button'}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }}
-            className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#05060a]/95 text-white">
-            <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.1 }}
-              className="num text-[18px] font-bold tracking-[0.2em] text-white/50">CHAPTER {g.chapter + 1} / {CHAPTERS.length}</motion.span>
-            <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.2 }}
-              className="mt-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#C9B8F5] text-[#0E0F11] [&>svg]:h-11 [&>svg]:w-11">{CH_ICON[g.chapter]}</motion.span>
-            <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.3 }}
-              className="mt-6 text-[44px] font-bold leading-tight">{ch.device}</motion.span>
-            <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.42 }}
-              className="mt-4 flex items-center gap-2 text-[20px] font-bold text-white/75">
-              <Scope s={ch.scope} /> {ch.sub} <span className="num text-white/45">· 기능 {list.length}가지</span>
-            </motion.span>
-            {choose ? (
-              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.6 }}
-                className="mt-12 flex flex-wrap items-stretch justify-center gap-4">
-                <ChoiceBtn primary icon={<BookOpen size={26} />} title="설명 보며 보기" sub={`기능 ${list.length}가지를 하나씩 알려 줘요`} onClick={() => setCard(false)} />
-                <ChoiceBtn icon={<Hand size={26} />} title="자유롭게 보기" sub="설명 없이 바로 눌러 봐요" onClick={() => { skipChapter(g.chapter); setCard(false); }} />
-              </motion.div>
-            ) : (
-              <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.5, ease: 'linear' }}
-                className="mt-10 h-[3px] w-40 origin-left rounded-full bg-white/40" />
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* 설명이 끝나면: 이제 자유롭게 */}
       <AnimatePresence>
@@ -277,15 +236,5 @@ function Tip({ r, step, pos, count, onNext, onPrev, onFree }: { r: DOMRect; step
         </motion.button>
       )}
     </motion.div>
-  );
-}
-
-function ChoiceBtn({ icon, title, sub, onClick, primary }: { icon: ReactNode; title: string; sub: string; onClick: () => void; primary?: boolean }) {
-  return (
-    <button onClick={onClick} className={`flex w-[280px] flex-col items-start gap-3 rounded-[26px] p-6 text-left transition hover:-translate-y-1 active:scale-[0.97] ${primary ? 'bg-[#C9B8F5] text-[#0E0F11]' : 'border border-white/25 bg-white/[0.06] text-white hover:bg-white/10'}`}>
-      <span className={`flex h-12 w-12 items-center justify-center rounded-full ${primary ? 'bg-[#0E0F11] text-[#C9B8F5]' : 'bg-white/15'}`}>{icon}</span>
-      <span className="text-[24px] font-bold leading-tight">{title}</span>
-      <span className={`text-[16px] font-bold ${primary ? 'text-[#0E0F11]/65' : 'text-white/60'}`}>{sub}</span>
-    </button>
   );
 }
