@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, House } from 'lucide-react';
 import { goBack } from '../lib/nav';
+import { useGuide } from '../lib/guide';
+import { GuideLayer, GUIDE_BAR_H } from './GuideLayer';
 
 type Kind = 'panel' | 'intercom' | 'phone' | 'desktop';
 const BEZEL: Record<Kind, number> = { panel: 28, intercom: 36, phone: 14, desktop: 0 };
@@ -19,13 +21,15 @@ export function DeviceFrame({ width, height, kind, label, children }: {
   const outerH = height + bezel * 2 + (bare || kind !== 'desktop' ? 0 : 36);
   const pad = bare ? 0 : 48;
   const [scale, setScale] = useState(1);
+  const guide = useGuide().on;
+  const reserve = guide ? GUIDE_BAR_H : 0; // 시연 가이드 바 자리
 
   useEffect(() => {
-    const fit = () => setScale(Math.min((window.innerWidth - pad) / outerW, (window.innerHeight - pad - (bare ? 0 : 28)) / outerH));
+    const fit = () => setScale(Math.min((window.innerWidth - pad) / outerW, (window.innerHeight - pad - (bare ? 0 : 28) - reserve) / outerH));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [outerW, outerH, pad, bare]);
+  }, [outerW, outerH, pad, bare, reserve]);
 
   const frameClass: Record<Kind, string> = {
     panel: 'rounded-[40px] bg-[#17191c] border border-[#33363c] device-bezel',
@@ -36,7 +40,7 @@ export function DeviceFrame({ width, height, kind, label, children }: {
   const screenRadius: Record<Kind, number> = { panel: 16, intercom: 18, phone: 44, desktop: 0 };
 
   return (
-    <div className={`fixed inset-0 flex flex-col items-center justify-center overflow-hidden ${bare ? 'bg-black' : 'bg-[#0a0b0c]'}`}>
+    <div className={`fixed inset-0 flex flex-col items-center justify-center overflow-hidden ${bare ? 'bg-black' : 'bg-[#0a0b0c]'}`} style={{ paddingBottom: reserve }}>
       {showNav && (
         <nav aria-label="화면 이동" className={`fixed left-4 top-4 z-50 flex gap-2 ${bare ? 'opacity-60 hover:opacity-100' : ''}`}>
           <button data-sfx="back" onClick={() => goBack(navigate)} className="glass flex items-center gap-1 rounded-full border border-white/20 py-2 pl-2 pr-4 text-[15px] font-bold text-white"><ChevronLeft size={20} />이전 화면</button>
@@ -67,7 +71,8 @@ export function DeviceFrame({ width, height, kind, label, children }: {
           )}
         </div>
       </div>
-      {!bare && label && <p className="mt-3 text-[13px] text-[#6d7076]">{label} · 기준 {width}×{height} · <a className="underline" href={`#${location.hash.slice(1).split('?')[0]}?frame=0`}>화면만 보기</a></p>}
+      {!bare && !guide && label && <p className="mt-3 text-[13px] text-[#6d7076]">{label} · 기준 {width}×{height} · <a className="underline" href={`#${location.hash.slice(1).split('?')[0]}?frame=0`}>화면만 보기</a></p>}
+      <GuideLayer />
     </div>
   );
 }

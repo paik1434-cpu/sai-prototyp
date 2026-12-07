@@ -1,163 +1,191 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, BedDouble, BellRing, Building2, Check, ClipboardList, EyeOff, Heart, House, Layers, Lock, MessageCircleQuestion, MessagesSquare, Moon, RotateCcw, Users, Volume2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, BellRing, Building2, Check, ChevronRight, EyeOff, Hand, Heart, House, Lock, Moon, Play, Sun, Sunrise, Users, Volume2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { useSai } from '../store/useSaiStore';
 import { SaiMark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
 import { LIVING_SRC } from '../components/GlassIntercomHome';
+import { STEPS, prepareStep, useGuide } from '../lib/guide';
 
 const ease = [0.22, 1, 0.36, 1] as const;
-/** 가벼운 등장: 투명도 + 짧은 위치 이동만 (transform·opacity 만 써서 저사양에서도 부드러워요) */
 const rise = (i: number) => ({
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, ease, delay: 0.35 + i * 0.06 },
+  transition: { duration: 0.7, ease, delay: 0.2 + i * 0.07 },
 });
 
 /**
- * 사이 서비스 첫 화면.
- * 발표에서 “우리 서비스의 화면”을 소개하는 입구예요: 두 기기(엘리베이터 키오스크 · 우리 집 인터폰)와
- * 서비스가 이어지는 흐름, 지키는 약속을 한눈에 보여 줘요.
+ * 사이 첫 화면 = 발표 시연의 출발점.
+ * 처음 보는 사람(교수님)이 바로 알 수 있게: ① 큰 ‘시연 시작’ 하나 ② 4단계 이야기 줄(무엇을 · 어디서 · 무엇을 누르는지)
+ * 단계 카드를 누르면 그 단계부터 시작해요. 기기 안에서는 누를 곳을 빛나는 링과 번호로 알려 줘요.
  */
 export default function Launcher() {
-  const reset = useSai((s) => s.reset);
-  const sent = useSai((s) => s.signals.find((x) => x.to === '802'));
-  const joined = useSai((s) => s.careTimes.some((x) => x.joinedBy.includes('702')));
-  // 홍보 영상과 같은 순서: 아랫집 신호 → 윗집 월패드 알림 → 키오스크 배려시간 → 창문마다 말풍선
-  const flow = [
-    [<BellRing size={16} />, '신호', '/intercom/702', !!sent],
-    [<House size={16} />, '윗집 알림', '/intercom/802', !!sent?.seen],
-    [<Moon size={16} />, '배려시간', '/kiosk?sheet=care', joined],
-    [<MessagesSquare size={16} />, '창문 말풍선', '/kiosk', joined],
-  ] as const;
+  const nav = useNavigate();
+  const g = useGuide();
+  const started = g.on && g.cur > 0;
+  const go = (k: number) => nav(prepareStep(k));
 
   return (
     <div className="relative min-h-full overflow-hidden bg-[#07080d] text-white">
-      {/* 배경: 블렌더 거실 렌더 한 장 (움직임 없음, 어둠 막 투명도만 한 번 변해요) */}
       <div className="pointer-events-none fixed inset-0">
         <img src={LIVING_SRC} alt="" aria-hidden decoding="async" className="h-full w-full object-cover" />
-        <motion.div className="absolute inset-0 bg-[#07080d]" initial={{ opacity: 1 }} animate={{ opacity: 0.62 }} transition={{ duration: 1.4, ease }} />
-        <div className="absolute inset-0 bg-[radial-gradient(110%_75%_at_50%_0%,transparent_25%,#07080d_92%)]" />
+        <motion.div className="absolute inset-0 bg-[#07080d]" initial={{ opacity: 1 }} animate={{ opacity: 0.74 }} transition={{ duration: 1.4, ease }} />
+        <div className="absolute inset-0 bg-[radial-gradient(110%_75%_at_50%_0%,transparent_20%,#07080d_88%)]" />
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-[1320px] flex-col px-5 pb-8 pt-6 md:min-h-screen md:px-10 md:pb-6">
-        {/* 위쪽 바 */}
+      <div className="relative mx-auto flex min-h-full max-w-[1320px] flex-col px-5 pb-6 pt-6 md:min-h-screen md:px-10">
         <motion.nav {...rise(0)} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-2.5 text-[20px] font-bold"><SaiMark size={34} animate={false} /> 사이</span>
-          <div className="glass flex items-center gap-1 rounded-full border border-white/15 p-1.5 text-[15px] font-bold">
-            <NavLink to="/show/kiosk?frame=0" icon={<Building2 size={16} />}>엘리베이터 키오스크</NavLink>
-            <NavLink to="/show/intercom/702?frame=0" icon={<House size={16} />}>우리 집 인터폰</NavLink>
-          </div>
+          <span className="hidden items-center gap-2 text-[15px] text-white/55 md:flex"><Hand size={16} /> 시연 시작을 누르면 누를 곳을 알려 드려요</span>
         </motion.nav>
 
-        {/* 제목 */}
-        <header className="mt-8 shrink-0 text-center md:mt-6">
-                    <motion.h1 {...rise(2)} className="mt-3 text-[44px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[60px] md:[@media(max-height:820px)]:text-[48px]">
-            마주치지 않아도,
-            <span className="block text-[#C9B8F5]">전해지고 보이게.</span>
+        {/* 제목 + 하나뿐인 시작 버튼 */}
+        <header className="mt-8 flex shrink-0 flex-col items-center text-center md:mt-5">
+          <motion.h1 {...rise(1)} className="text-[38px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[52px]">
+            마주치지 않아도, <span className="text-[#C9B8F5] max-md:block">전해지고 보이게.</span>
           </motion.h1>
-          <motion.p {...rise(3)} className="mx-auto mt-3 max-w-[600px] text-[17px] leading-relaxed text-white/72 md:text-[18px]">
-            소리는 크기(dB)로만 보여 주고, 마음은 부드러운 말로 전해요.<br className="hidden md:block" /> 얼굴을 마주하지 않아도 서로를 이해할 수 있어요.
+          <motion.p {...rise(2)} className="mt-3 text-[17px] text-white/70 md:text-[18px]">
+            쿵 소리가 난 밤, 얼굴 붉히지 않고 마음이 전해지는 4단계예요.
           </motion.p>
+          <motion.div {...rise(3)} className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button onClick={() => (started ? nav(STEPS[g.cur].path) : go(0))} data-sfx="open"
+              className="group relative flex items-center gap-3 rounded-full bg-[#C9B8F5] py-4 pl-4 pr-8 text-[21px] font-bold text-[#0E0F11] transition hover:bg-[#D6C8FA] active:scale-[0.97]">
+              <span className="g-pulse absolute inset-0 rounded-full border-2 border-[#C9B8F5]" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E0F11] text-[#C9B8F5]"><Play size={20} fill="currentColor" /></span>
+              {started ? `${g.cur + 1}단계 이어서 보기` : '시연 시작'}
+            </button>
+            {started && (
+              <button onClick={() => go(0)} className="rounded-full px-5 py-4 text-[17px] font-bold text-white/70 transition hover:bg-white/10 hover:text-white">처음부터</button>
+            )}
+          </motion.div>
+          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">4단계 · 약 1분 · 기기 2대</motion.p>
         </header>
 
-        {/* 두 기기 + 지금 소리 + 흐름 */}
-        <div className="mt-8 grid gap-4 md:mt-7 md:flex-1 md:grid-cols-12 md:grid-rows-[auto_minmax(min-content,1fr)]">
-          <DeviceCard i={4} to="/show/kiosk?frame=0" className="md:col-span-5 md:row-span-2"
-            tag={<><Users size={15} /> 공용 · 모두가 봐요</>} title="엘리베이터 키오스크" feats={[[<Building2 size={18} />, '우리 동'], [<Layers size={18} />, '층 평균'], [<MessageCircleQuestion size={18} />, '사이포스트'], [<Moon size={18} />, '배려시간']]}
-            cta="키오스크 둘러보기">
-            <img src={FACADE_SRC} alt="" aria-hidden decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_32%] transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
-          </DeviceCard>
-
-          <DeviceCard i={5} to="/show/intercom/702?frame=0" className="md:col-span-4 md:row-span-2"
-            tag={<><Lock size={15} /> 개인 · 우리 집만</>} title="우리 집 인터폰" feats={[[<BedDouble size={18} />, '방별 dB'], [<BellRing size={18} />, '신호'], [<ClipboardList size={18} />, '민원'], [<Heart size={18} />, '답장']]}
-            cta="인터폰 둘러보기">
-            <img src={UNIT_SRC} alt="" aria-hidden decoding="async" className="absolute -right-8 top-12 w-[122%] max-w-none transition-transform duration-700 ease-out group-hover:-translate-y-1.5" />
-          </DeviceCard>
-
-          {/* 공용 vs 개인 — 무엇이 어디에 보이는지 아이콘으로 비교 */}
-          <motion.div {...rise(6)} className="flex min-h-0 flex-col justify-center gap-1 rounded-[32px] border border-white/12 bg-[#11131c]/80 px-4 py-2.5 md:col-span-3">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 text-center text-[13px] font-bold text-white/55">
-              <span className="flex items-center justify-center gap-1"><Users size={14} />키오스크</span><span /><span className="flex items-center justify-center gap-1"><Lock size={14} />인터폰</span>
-            </div>
-            {([[<Layers size={18} />, '층 평균', <BedDouble size={18} />, '방별', 'dB'], [<MessageCircleQuestion size={18} />, '함께 묻기', <ClipboardList size={18} />, '민원', '말'], [<Moon size={18} />, '배려시간', <BellRing size={18} />, '신호', '배려']] as const).map(([a, al, b, bl, mid]) => (
-              <div key={mid} className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#8FC7B1]/10 py-1 [@media(min-height:860px)]:py-1.5 text-[14px] font-bold text-[#8FC7B1]">{a}{al}</span>
-                <span className="text-[12px] text-white/40">{mid}</span>
-                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#C9B8F5]/10 py-1 [@media(min-height:860px)]:py-1.5 text-[14px] font-bold text-[#C9B8F5]">{b}{bl}</span>
-              </div>
+        {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}
+        <section aria-label="시연 순서" className="mt-7 md:mt-6 md:flex md:flex-1 md:flex-col md:justify-center">
+          <motion.div {...rise(4)} className="hidden grid-cols-2 gap-6 md:grid">
+            <Bracket icon={<Lock size={16} />} tone="#C9B8F5" title="우리 집 인터폰" sub="개인 · 우리 집만 봐요" />
+            <Bracket icon={<Users size={16} />} tone="#8FC7B1" title="엘리베이터 키오스크" sub="공용 · 모두가 봐요" />
+          </motion.div>
+          <ol className="mt-3 grid gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] md:items-stretch md:gap-2">
+            {STEPS.map((s, i) => (
+              <StepItem key={s.key} i={i} last={i === 3} done={g.on && g.done[s.key]} now={g.on ? g.cur === i : i === 0} onClick={() => go(i)} />
             ))}
-          </motion.div>
+          </ol>
+        </section>
 
-          {/* 서비스 흐름 */}
-          <motion.div {...rise(7)} className="flex min-h-0 flex-col rounded-[32px] border border-white/12 bg-[#11131c]/80 px-5 py-4 md:col-span-3">
-            <div className="flex items-center justify-between">
-              <p className="text-[18px] font-bold">이렇게 이어져요</p>
-              <button onClick={reset} data-sfx="back" aria-label="처음 상태로" title="처음 상태로"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white active:scale-90"><RotateCcw size={15} /></button>
-            </div>
-            <ol className="mt-2 flex min-h-0 flex-1 flex-col justify-center gap-2">
-              {flow.map(([ic, t, to, ok], k) => (
-                <li key={t}>
-                  <Link to={to} data-sfx="open" className="flex items-center gap-3 rounded-[14px] px-1.5 py-1 transition hover:bg-white/[0.06] active:scale-[0.98]">
-                    <span className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${ok ? 'bg-[#8FC7B1] text-[#07080d]' : 'bg-white/10 text-white/65'}`}>
-                      {ok ? <Check size={14} strokeWidth={3} /> : k + 1}
-                    </span>
-                    <span className="flex items-center gap-2 text-[15px] font-bold"><span className="text-white/60">{ic}</span>{t}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </motion.div>
-        </div>
-
-        {/* 지키는 약속 */}
-        <motion.ul {...rise(8)} className="mt-4 flex shrink-0 flex-col gap-3 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-center md:gap-0 md:divide-x md:divide-white/10">
-          <Promise icon={<EyeOff size={20} />} title="익명" desc="받는 집엔 보낸 호수가 안 보여요" />
-          <Promise icon={<Volume2 size={20} />} title="dB만" desc="소리는 저장하지 않아요" />
-          <Promise icon={<Heart size={20} />} title="부드러운 말" desc="보내기 전에 말을 다듬어요" />
-        </motion.ul>
+        {/* 자유롭게 둘러보기 + 약속 */}
+        <motion.footer {...rise(9)} className="mt-5 flex shrink-0 flex-col gap-3 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+            <span className="text-white/50">자유롭게 둘러보기</span>
+            <Link to="/show/kiosk?frame=0" data-sfx="open" className="flex items-center gap-1.5 font-bold text-white/85 hover:text-white"><Building2 size={16} />키오스크 <ChevronRight size={15} className="text-white/40" /></Link>
+            <Link to="/show/intercom/702?frame=0" data-sfx="open" className="flex items-center gap-1.5 font-bold text-white/85 hover:text-white"><House size={16} />인터폰 <ChevronRight size={15} className="text-white/40" /></Link>
+          </div>
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-white/60">
+            <li className="flex items-center gap-1.5"><EyeOff size={16} className="text-[#C9B8F5]" /><b className="text-white">익명</b> 호수가 안 보여요</li>
+            <li className="flex items-center gap-1.5"><Volume2 size={16} className="text-[#C9B8F5]" /><b className="text-white">dB만</b> 소리는 저장 안 해요</li>
+            <li className="flex items-center gap-1.5"><Heart size={16} className="text-[#C9B8F5]" /><b className="text-white">부드러운 말</b></li>
+          </ul>
+        </motion.footer>
       </div>
     </div>
   );
 }
 
-function NavLink({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
+function Bracket({ icon, tone, title, sub }: { icon: ReactNode; tone: string; title: string; sub: string }) {
   return (
-    <Link to={to} data-sfx="open" className="flex items-center gap-1.5 rounded-full px-4 py-2 text-white/80 transition hover:bg-white/12 hover:text-white active:scale-95">
-      {icon}<span className="hidden sm:inline">{children}</span>
-    </Link>
+    <div className="flex items-center gap-3">
+      <span className="flex items-center gap-2 whitespace-nowrap text-[16px] font-bold" style={{ color: tone }}>{icon}{title}</span>
+      <span className="whitespace-nowrap text-[14px] text-white/45">{sub}</span>
+      <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${tone}66, transparent)` }} />
+    </div>
   );
 }
 
-function DeviceCard({ i, to, className = '', tag, title, feats, cta, children }: {
-  i: number; to: string; className?: string; tag: ReactNode; title: string; feats: readonly (readonly [ReactNode, string])[]; cta: string; children: ReactNode;
-}) {
+const ACTION: [ReactNode, string][] = [
+  [<BellRing size={17} />, '종을 눌러요'],
+  [<Check size={17} strokeWidth={3} />, '확인을 눌러요'],
+  [<Heart size={17} />, '시간 골라 함께하기'],
+  [<Hand size={17} />, '확인하면 퍼져요'],
+];
+
+function StepItem({ i, last, done, now, onClick }: { i: number; last: boolean; done: boolean; now: boolean; onClick: () => void }) {
+  const s = STEPS[i];
   return (
-    <motion.div {...rise(i)} className={`group relative min-h-[340px] overflow-hidden md:min-h-0 rounded-[32px] border border-white/12 bg-[#0d0f17] ${className}`}>
-      {children}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/35 to-transparent" />
-      <span className="absolute left-5 top-5 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#07080d]/70 px-3.5 py-1.5 text-[14px] font-bold text-white/85">{tag}</span>
-      <div className="absolute inset-x-6 bottom-6">
-        <p className="text-[28px] font-bold leading-tight">{title}</p>
-        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">{feats.map(([ic, l]) => <span key={l} className="flex items-center gap-1.5 text-[14px] font-bold text-white/85">{ic}{l}</span>)}</div>
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-[#0E0F11] transition group-hover:gap-2.5">
-          {cta} <ArrowRight size={16} />
+    <>
+      <motion.li {...rise(5 + i * 0.6)} className="min-h-0">
+        <button onClick={onClick} data-sfx="open" aria-label={`${i + 1}단계 ${s.title}부터 보기`}
+          className={`group relative flex h-full w-full flex-col overflow-hidden rounded-[26px] border text-left transition duration-300 hover:-translate-y-1 active:scale-[0.98] ${now ? 'border-[#C9B8F5]/70 bg-[#151726]' : 'border-white/12 bg-[#0f1119] hover:border-white/25'}`}>
+          <div className="relative h-[150px] shrink-0 overflow-hidden md:h-[clamp(140px,27vh,300px)]"><Scene i={i} live={now} /></div>
+          <div className="flex items-start gap-3 p-4">
+            <span className={`num flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[16px] font-bold ${done ? 'bg-[#8FC7B1] text-[#07080d]' : now ? 'bg-[#C9B8F5] text-[#0E0F11]' : 'bg-white/10 text-white/70'}`}>
+              {done ? <Check size={17} strokeWidth={3} /> : i + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[19px] font-bold leading-tight">{s.title}</span>
+              <span className="mt-1.5 flex items-center gap-1.5 text-[15px] font-bold text-white/60">{ACTION[i][0]}{ACTION[i][1]}</span>
+            </span>
+          </div>
+          {now && !done && <span className="absolute right-3 top-3 rounded-full bg-[#C9B8F5] px-3 py-1 text-[14px] font-bold text-[#0E0F11]">여기부터</span>}
+        </button>
+      </motion.li>
+      {!last && (
+        <li aria-hidden className="hidden items-center justify-center md:flex">
+          <ArrowRight size={18} className="text-white/30" />
+        </li>
+      )}
+    </>
+  );
+}
+
+/** 단계마다 그 장면을 미리 보여 주는 작은 그림 (사진 + CSS 효과만, 가벼워요) */
+function Scene({ i, live }: { i: number; live: boolean }) {
+  const anim = live ? '' : '[&_.g-pop]:![animation:none] [&_.g-tap]:hidden [&_.g-ring]:hidden';
+  if (i === 0) return (
+    <div className={`absolute inset-0 ${anim}`}>
+      <img src={UNIT_SRC} alt="" aria-hidden decoding="async" className="absolute -right-6 top-2 w-[125%] max-w-none opacity-45" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0f1119] to-transparent" />
+      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-[20px] bg-[#C9B8F5] py-2.5 pl-2.5 pr-5 text-[#0E0F11]">
+        <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#0E0F11] text-white">
+          <BellRing size={22} />
+          <span className="g-tap absolute inset-0 rounded-full bg-white/70" />
         </span>
+        <span className="text-[16px] font-bold">쉿 신호</span>
       </div>
-      {/* 카드 전체를 누를 수 있어요 */}
-      <Link to={to} data-sfx="open" aria-label={cta} className="absolute inset-0 z-10 rounded-[32px] outline-none transition active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#C9B8F5]" />
-    </motion.div>
+    </div>
   );
-}
-
-function Promise({ icon, title, desc }: { icon: ReactNode; title: string; desc: string }) {
+  if (i === 1) return (
+    <div className={`absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_50%,#2a2346,#0f1119_80%)] ${anim}`}>
+      <div className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2">
+        <span className="g-ring absolute inset-0 rounded-full border-[3px] border-[#C9B8F5]" />
+        <span className="g-ring absolute inset-0 rounded-full border-[3px] border-[#C9B8F5]" style={{ ['--d' as string]: '1.1s' }} />
+        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-[#C9B8F5] text-[#0E0F11]"><BellRing size={28} /></span>
+      </div>
+      <span className="absolute left-3 top-3 flex items-center gap-1.5 text-[14px] font-bold text-white/60"><EyeOff size={14} />익명 · 윗집</span>
+    </div>
+  );
+  if (i === 2) return (
+    <div className={`absolute inset-0 flex flex-col justify-center gap-2 bg-[#12141d] px-4 ${anim}`}>
+      {([[<Moon size={16} />, '밤 10~11시', 9, true], [<Sun size={16} />, '오후 2~3시', 4, false], [<Sunrise size={16} />, '아침 7시 전', 6, false]] as const).map(([ic, l, n, on]) => (
+        <div key={l} className={`relative flex items-center gap-2.5 rounded-[12px] border px-3 py-2 text-[14px] font-bold ${on ? 'border-[#8FC7B1]/70 bg-[#8FC7B1]/12' : 'border-white/10 bg-white/[0.04] text-white/60'}`}>
+          <span className={on ? 'text-[#C9B8F5]' : ''}>{ic}</span>{l}
+          <span className="num ml-auto flex items-center gap-1 text-[#8FC7B1]"><Users size={13} />{n}</span>
+          {on && <span className="g-tap absolute left-[40%] top-1/2 -mt-3 h-6 w-6 rounded-full bg-white/70" />}
+        </div>
+      ))}
+    </div>
+  );
   return (
-    <li className="flex items-center gap-3 md:px-8">
-      <span className="text-[#C9B8F5]">{icon}</span>
-      <span className="text-[15px]"><b>{title}</b> <span className="text-white/60">{desc}</span></span>
-    </li>
+    <div className={`absolute inset-0 ${anim}`}>
+      <img src={FACADE_SRC} alt="" aria-hidden decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_30%] opacity-70" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0f1119] via-transparent to-transparent" />
+      {[[18, 22, 0], [52, 40, 0.5], [26, 58, 1], [60, 72, 1.5]].map(([x, y, d]) => (
+        <span key={`${x}-${y}`} className="g-pop absolute flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[14px] font-bold text-[#0E0F11]"
+          style={{ left: `${x}%`, top: `${y}%`, ['--d' as string]: `${d}s` }}>
+          <Moon size={12} className="text-[#8B6FE0]" />밤 10~11시
+        </span>
+      ))}
+    </div>
   );
 }

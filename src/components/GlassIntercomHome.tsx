@@ -295,7 +295,7 @@ function SignalTile({ toast }: { toast: (m: string) => void }) {
   const [ring, setRing] = useState(0);
   return (
     <Tile i={3} pink className="flex items-center gap-5">
-      <motion.button data-sfx="send" whileTap={{ scale: 0.9 }} aria-label="윗집에 조용히 신호 보내기"
+      <motion.button data-guide="bell" data-sfx="send" whileTap={{ scale: 0.9 }} aria-label="윗집에 조용히 신호 보내기"
         onClick={() => { if (send('702', '잠시 조용히 부탁해요')) { setRing((r) => r + 1); toast('보냈어요 · 익명'); } else toast('윗집이 확인하면 다시 보낼 수 있어요'); }}
         className="relative flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-full bg-[#0E0F11] text-white">
         {[0, 0.25].map((d) => ring > 0 && (

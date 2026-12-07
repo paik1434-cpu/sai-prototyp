@@ -231,3 +231,16 @@ html.flat *, html.flat *::before, html.flat *::after { transition-duration: 0.12
 input, textarea { caret-color: #C9B8F5; }
 * { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.22) transparent; }
 .num { font-variant-numeric: tabular-nums; }
+
+/* ───── 시연 가이드 효과 (transform·opacity 만 · 가벼운 모드에서도 유지) ───── */
+@keyframes g-pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes g-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+@keyframes g-pop { 0%, 6% { transform: scale(.6); opacity: 0; } 16%, 78% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(.92); opacity: 0; } }
+@keyframes g-tap { 0% { transform: scale(.5); opacity: .9; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes g-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+html .g-pulse, html.flat .g-pulse { animation: g-pulse 1.6s cubic-bezier(.22,1,.36,1) infinite !important; animation-delay: var(--d, 0s) !important; }
+html .g-bob, html.flat .g-bob { animation: g-bob 1.8s ease-in-out infinite !important; animation-delay: var(--d, 0s) !important; }
+html .g-pop, html.flat .g-pop { animation: g-pop 4s cubic-bezier(.22,1,.36,1) infinite both !important; animation-delay: var(--d, 0s) !important; }
+html .g-tap, html.flat .g-tap { animation: g-tap 1.6s cubic-bezier(.22,1,.36,1) infinite !important; animation-delay: var(--d, 0s) !important; }
+html .g-ring, html.flat .g-ring { animation: g-ring 2.2s cubic-bezier(.22,1,.36,1) infinite !important; animation-delay: var(--d, 0s) !important; }
+@media (prefers-reduced-motion: reduce) { html .g-pulse, html .g-bob, html .g-pop, html .g-tap, html .g-ring { animation: none !important; } .g-pop { opacity: 1; } }

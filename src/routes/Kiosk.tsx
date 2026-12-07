@@ -13,6 +13,7 @@ import { CareSheet, CounselSheet, FloorSheet, PostSheet } from '../components/Ki
 import { FLOOR_HOURS } from '../store/mock';
 import { useSai } from '../store/useSaiStore';
 import { Hand, Users } from 'lucide-react';
+import { guideOn, markBubblesSeen } from '../lib/guide';
 
 type Sheet = null | 'floor' | 'post' | 'care' | 'counsel';
 
@@ -41,7 +42,7 @@ function KioskScreen() {
   // 배려시간에 함께하면 정면 창문마다 말풍선 (층마다 하나, 열을 엇갈려서 겹치지 않게 · 우리 집 702 포함)
   const joined = useSai((s) => s.careTimes.find((c) => c.joinedBy.includes('702')));
   const bubbleUnits = joined ? Array.from({ length: 11 }, (_, i) => 12 - i).map((f, i) => (f === 7 ? '702' : `${f}0${[1, 3, 2, 4][i % 4]}`)).slice(0, Math.min(11, joined.count)) : [];
-  useEffect(() => { if (joined && !sheet) { const ids = bubbleUnits.map((_, i) => setTimeout(() => play('pop'), 300 + i * 120)); return () => ids.forEach(clearTimeout); } }, [!!joined, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (joined && !sheet) { const ids = bubbleUnits.map((_, i) => setTimeout(() => play('pop'), 300 + i * 120)); if (guideOn()) ids.push(setTimeout(markBubblesSeen, 2600)); return () => ids.forEach(clearTimeout); } }, [!!joined, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
       <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant bubbles={joined && !sheet ? { units: bubbleUnits, label: joined.label } : undefined} />

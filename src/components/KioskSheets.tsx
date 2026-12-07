@@ -196,7 +196,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
             {care.map((c, i) => {
               const joined = c.joinedBy.includes(ME), on = pick === i;
               return (
-                <Pressable key={c.id} role="radio" aria-checked={on} whileTap={tap} data-sfx="select" onClick={() => setPick(i)}
+                <Pressable key={c.id} data-guide="care-card" role="radio" aria-checked={on} whileTap={tap} data-sfx="select" onClick={() => setPick(i)}
                   initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08, duration: 0.4, ease }}
                   className={`flex items-center gap-7 rounded-[40px] border-2 p-6 text-left transition-colors ${on ? 'border-white bg-white/15' : joined ? 'border-[#8FC7B1]/60 bg-[#8FC7B1]/10' : 'border-white/10 bg-white/[0.06]'}`}>
                   <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-[34px] bg-white/[0.07]"><Ico n={CARE_ICON[c.id] ?? 'night'} size={96} /></div>
@@ -226,7 +226,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
               <X size={44} /> {care[pick].label} 함께하기 취소
             </Pressable>
           ) : (
-            <Pressable whileTap={tap} data-sfx="send" disabled={pick === null}
+            <Pressable whileTap={tap} data-guide="join" data-sfx="send" disabled={pick === null}
               onClick={() => { if (pick === null) return; join(care[pick].id, ME); setDone(pick); }}
               className="mt-auto flex items-center justify-center gap-4 rounded-full bg-[#8FC7B1] py-8 text-[46px] font-bold text-[#0E2A20] disabled:opacity-35">
               {pick === null ? <><ArrowUp size={44} /> 시간을 골라요</> : <><Heart size={48} fill="currentColor" /> 함께하기</>}
@@ -243,7 +243,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
               className="flex h-[220px] w-[220px] items-center justify-center rounded-full bg-[#8FC7B1] text-[#0E2A20]"><Check size={130} strokeWidth={3} /></motion.div>
             <p className="mt-10 flex items-center gap-4 text-[64px] font-bold"><Ico n={CARE_ICON[care[done].id] ?? 'night'} size={84} />{care[done].label}</p>
             <p className="num mt-4 flex items-center gap-3 text-[40px] font-bold text-[#8FC7B1]"><Users size={40} /> {care[done].count}</p>
-            <Pressable whileTap={tap} data-sfx="back" onClick={onClose} className="mt-12 rounded-full bg-white px-20 py-7 text-[42px] font-bold text-[#0E0F11]">확인</Pressable>
+            <Pressable whileTap={tap} data-guide="done-ok" data-sfx="back" onClick={onClose} className="mt-12 rounded-full bg-white px-20 py-7 text-[42px] font-bold text-[#0E0F11]">확인</Pressable>
           </motion.div>
         )}
       </AnimatePresence>
