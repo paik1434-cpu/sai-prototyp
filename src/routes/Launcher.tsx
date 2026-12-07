@@ -44,7 +44,7 @@ export default function Launcher() {
         </motion.nav>
 
         {/* 제목 + 하나뿐인 시작 버튼 */}
-        <header className="mt-8 flex shrink-0 flex-col items-center text-center md:mt-5">
+        <header className="relative mt-8 flex shrink-0 flex-col items-center text-center md:mt-5">
           <motion.h1 {...rise(1)} className="text-[38px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[52px]">
             마주치지 않아도, <span className="text-[#C9B8F5] max-md:block">전해지고 보이게.</span>
           </motion.h1>
@@ -69,6 +69,10 @@ export default function Launcher() {
             )}
           </motion.div>
           <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 인터폰 → 키오스크</motion.p>
+          {/* 층간소음 유형 검사 QR: 넓은 화면은 제목 오른쪽, 좁으면 시작 버튼 아래 */}
+          <motion.div {...rise(5)} className="mt-5 min-[1440px]:absolute min-[1440px]:bottom-0 min-[1440px]:right-0 min-[1440px]:mt-0">
+            <QuizQr />
+          </motion.div>
         </header>
 
         {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}
@@ -99,6 +103,24 @@ export default function Launcher() {
         </motion.footer>
       </div>
     </div>
+  );
+}
+
+/** 층간소음 유형 검사(성격유형검사처럼 10문항 · 4가지 유형) — 휴대폰으로 스캔하거나 눌러서 열어요 */
+const QUIZ_URL = 'https://sai-quiz-eight.vercel.app/?from=qr';
+function QuizQr() {
+  return (
+    <a href={QUIZ_URL} target="_blank" rel="noopener noreferrer" aria-label="층간소음 유형 검사 열기 (새 창)"
+      className="group flex items-center gap-4 rounded-[24px] border border-white/15 bg-[#0f1119]/85 p-3 pr-5 text-left transition hover:border-[#C9B8F5]/60 hover:bg-[#151726]">
+      <span className="shrink-0 rounded-[16px] bg-white p-1.5 transition group-hover:scale-[1.04]">
+        <img src={`${import.meta.env.BASE_URL}brand/quiz_qr.png`} alt="층간소음 유형 검사 QR 코드" width={112} height={112} className="block h-[112px] w-[112px]" />
+      </span>
+      <span className="min-w-0">
+        <span className="text-[14px] font-bold text-[#C9B8F5]">층간소음 유형 검사</span>
+        <span className="mt-1 block text-[19px] font-bold leading-snug">나는 이웃에게<br />얼마나 조용한 사람일까?</span>
+        <span className="num mt-2 flex items-center gap-1.5 text-[14px] text-white/55">10문항 · 약 2분 · 4가지 유형 <ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></span>
+      </span>
+    </a>
   );
 }
 
