@@ -1,20 +1,28 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Moon } from 'lucide-react';
+import { ArrowDown, ArrowUp, Hand, Moon, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import facade from '../data/facade.json';
 import { FLOOR_DB, THRESHOLD } from '../store/mock';
-import { dbColor } from '../lib/db';
+import { dbColor, dbWord } from '../lib/db';
+import slab from '../data/floor_slab.json';
 import { parseUnit } from '../lib/unitData';
 
 const ASPECT = 1400 / 2200;
 const P = facade as unknown as Record<string, [number, number]>;
 export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_night.webp`;
+/** 블렌더로 렌더한 ‘한 층’ 모형 (집 4채를 나란히 · 위에서 비스듬히) */
+export const SLAB_SRC = `${import.meta.env.BASE_URL}renders/floor_slab.webp`;
+const SLAB_ASPECT = 2400 / 900;
+const QUAD = (slab as { quad: Record<string, number[][]> }).quad;
+const CENTER = (slab as { center: Record<string, number[]> }).center;
+/** 렌더 안에서 모형이 차지하는 세로 범위(위·아래 빈 곳은 잘라 써요) */
+const SLAB_CROP = [0.2, 0.78] as const;
 
 /**
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
  * selected 가 정해지면 확대가 진행되고, 끝나면 onOpen(unit)이 불려요.
  */
-export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true, instant = false, bubbles }: {
+export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true, instant = false, bubbles, floors: floorMode = false }: {
   hourIdx: number; selected: string | null; onSelect: (u: string | null) => void; onOpen: (u: string) => void;
   mine?: string; interactive?: (u: string) => boolean; zoom?: number;
   /** 줌인 없이 바로 열기(키오스크: 누르면 곧장 블렌더 영상). onOpen 은 부르지 않아요 — 부모가 직접 열어요 */
@@ -25,6 +33,8 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   labels?: boolean;
   /** 배려시간 말풍선 (홍보 영상 10 장면): 이 호수들 창문 위에 🌙 시간 말풍선이 하나씩 떠요 */
   bubbles?: { units: string[]; label: string };
+  /** 층 열기 연출(키오스크): 창을 누르면 그 층 위가 들려 올라가고 한 층 모형이 펼쳐져요. 모형에서 집을 누르면 onSelect */
+  floors?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 1000, h: 1500 });
@@ -42,6 +52,19 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   const sel = selected && !instant ? P[selected] : null;
   const ox = sel ? left + sel[0] * iw : dim.w / 2, oy = sel ? top + sel[1] * ih : dim.h / 2;
   const [hover, setHover] = useState<string | null>(null);
+  const [openFloor, setOpenFloor] = useState<number | null>(null);
+  const [slabHover, setSlabHover] = useState<string | null>(null);
+  useEffect(() => { if (selected) setOpenFloor(null); }, [selected]);
+  const hoverFloor = floorMode && hover ? parseUnit(hover).floor : null;
+  // 층 띠: 한 층의 세로 범위(이미지 비율 0~1)
+  const step = Math.abs(P['301'][1] - P['201'][1]);
+  const band = (fl: number) => ({ top: P[`${fl}01`][1] - step * 0.5, bot: P[`${fl}01`][1] + step * 0.5, l: P[`${fl}01`][0] - 0.075, r: P[`${fl}04`][0] + 0.075 });
+  const ob = openFloor ? band(openFloor) : null;
+  // 펼친 층 모형 크기 → 위·아래가 벌어질 거리
+  const slabW = Math.min(iw * 1.16, dim.w * 0.96), slabH = slabW / SLAB_ASPECT;
+  const gap = slabH * (SLAB_CROP[1] - SLAB_CROP[0]) + 250;
+  const lift = Math.max(0, (gap - step * ih) / 2);
+  const ease = [0.22, 1, 0.36, 1] as const;
   const units = Object.keys(P);
   const floors = Array.from({ length: 11 }, (_, i) => i + 2);
   // 줌인(1.8초)이 끝나는 순간 집 화면을 열어요
@@ -71,7 +94,31 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
           rotateY: { duration: 1.8, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }, rotateX: { duration: 1.8, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }, rotateZ: { duration: 1.8, times: [0, 0.4, 0.8, 1] } }}
       >
         <motion.img src={FACADE_SRC} alt="7동 아파트 정면" className="h-full w-full select-none" draggable={false}
+          animate={{ opacity: ob ? 0 : 1 }} transition={{ duration: 0.01, delay: ob ? 0 : 0.85 }}
           style={fit ? { borderRadius: 36, boxShadow: '0 40px 120px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12)' } : undefined} />
+        {/* 층 열기: 같은 렌더를 위·아래로 잘라서 위층은 들어 올리고 아래층은 살짝 내려요 (이미지 두 장 · transform 만) */}
+        {floorMode && (
+          <>
+            <motion.img src={FACADE_SRC} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none"
+              style={{ clipPath: `inset(0 0 ${(1 - (ob?.top ?? 0.5)) * 100}% 0 round 36px 36px 0 0)`, opacity: ob ? 1 : 0 }}
+              animate={{ y: ob ? -lift : 0, opacity: ob ? 0.55 : 0 }} transition={{ duration: 0.85, ease, opacity: { duration: ob ? 0.01 : 0.2, delay: ob ? 0 : 0.7 } }} />
+            <motion.img src={FACADE_SRC} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none"
+              style={{ clipPath: `inset(${(ob?.bot ?? 0.5) * 100}% 0 0 0 round 0 0 36px 36px)`, opacity: ob ? 1 : 0 }}
+              animate={{ y: ob ? lift : 0, opacity: ob ? 0.4 : 0 }} transition={{ duration: 0.85, ease, opacity: { duration: ob ? 0.01 : 0.2, delay: ob ? 0 : 0.7 } }} />
+          </>
+        )}
+        {/* 층에 손을 올리면 그 층 전체가 빛나요 */}
+        <AnimatePresence>
+          {hoverFloor && !ob && !selected && (() => { const b = band(hoverFloor); const db = FLOOR_DB[hoverFloor]?.[hourIdx] ?? 31; return (
+            <motion.div key={hoverFloor} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+              className="pointer-events-none absolute rounded-[6px] border-2 border-white/90 bg-white/10"
+              style={{ left: `${b.l * 100}%`, width: `${(b.r - b.l) * 100}%`, top: `${b.top * 100}%`, height: `${(b.bot - b.top) * 100}%` }}>
+              <span className="num absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-4 py-1.5 text-[20px] font-bold text-[#0E0F11]">
+                {hoverFloor}층 <span style={{ color: db > THRESHOLD ? '#E0701F' : '#3E8F70' }}>{db}dB</span>
+              </span>
+            </motion.div>
+          ); })()}
+        </AnimatePresence>
         {/* 호수 버튼 */}
         {units.map((u) => {
           const { floor } = parseUnit(u);
@@ -79,16 +126,16 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
           const ok = interactive(u), isMine = u === mine, c = dbColor(db);
           return (
             <button key={u} data-sfx="zoom" disabled={!!selected} aria-label={`${u}호`}
-              onClick={() => (ok ? onSelect(u) : undefined)}
+              onClick={() => (!ok ? undefined : floorMode ? setOpenFloor(floor) : onSelect(u))}
               onMouseEnter={() => setHover(u)} onMouseLeave={() => setHover(null)}
-              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200"
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200 ${ob ? 'pointer-events-none opacity-0' : ''}`}
               style={{
                 left: `${P[u][0] * 100}%`, top: `${P[u][1] * 100}%`, width: '11.2%', height: '5.3%',
                 background: db > THRESHOLD ? `${c}${db > 45 ? '55' : '2e'}` : 'transparent',
                 boxShadow: isMine ? '0 0 0 3px #C9B8F5, 0 0 28px #C9B8F5' : hover === u && ok ? `0 0 0 3px #fff, 0 0 30px ${c}` : 'none',
                 cursor: ok ? 'pointer' : 'default',
               }}>
-              {(hover === u || isMine) && !selected && (
+              {(hover === u || isMine) && !selected && !floorMode && (
                 <span className="absolute -top-[34px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0E0F11]/90 px-3 py-0.5 text-[18px] font-bold" style={{ color: isMine ? '#C9B8F5' : '#fff' }}>
                   {isMine ? `우리 집 ${u}호` : `${u}호`}
                 </span>
@@ -104,7 +151,7 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
         })}
         {/* 배려시간 말풍선: 층마다 하나씩만 (겹치지 않게) */}
         <AnimatePresence>
-          {bubbles && !selected && bubbles.units.filter((u) => P[u]).map((u, i) => (
+          {bubbles && !selected && !ob && bubbles.units.filter((u) => P[u]).map((u, i) => (
             <motion.span key={u} className="pointer-events-none absolute z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[17px] font-bold text-[#0E0F11] shadow-[0_6px_20px_rgba(0,0,0,0.45)]"
               style={{ left: `${P[u][0] * 100}%`, top: `calc(${P[u][1] * 100}% - 2.6% - 22px)`, transformOrigin: '50% 100%' }}
               initial={{ opacity: 0, scale: 0.3, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.6 }}
@@ -115,7 +162,7 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
           ))}
         </AnimatePresence>
         {/* 층별 dB */}
-        <motion.div animate={{ opacity: selected || !labels ? 0 : 1 }} className="pointer-events-none">
+        <motion.div animate={{ opacity: selected || !labels || ob ? 0 : 1 }} className="pointer-events-none">
           {floors.map((f) => {
             const db = FLOOR_DB[f][hourIdx];
             return (
@@ -126,10 +173,77 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
             );
           })}
         </motion.div>
+        {/* 벌어진 틈 뒤 어두운 막 (뒤쪽 건물이 비쳐 보이지 않게) */}
+        <AnimatePresence>
+          {ob && (
+            <motion.div key="gapbg" className="pointer-events-none absolute z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }}
+              style={{ left: -iw, width: iw * 3, top: ((ob.top + ob.bot) / 2) * ih - gap / 2, height: gap,
+                background: 'linear-gradient(180deg, transparent, #0a0b12f2 14%, #0a0b12f2 86%, transparent)' }} />
+          )}
+        </AnimatePresence>
+        {/* 펼쳐진 한 층: 위층 표시 → 층 제목 → 모형 → 안내 → 아래층 표시 (위·아래로 벌어진 틈 가운데) */}
+        <AnimatePresence>
+          {ob && openFloor && (() => {
+            const db = FLOOR_DB[openFloor]?.[hourIdx] ?? 31, up = FLOOR_DB[openFloor + 1]?.[hourIdx], down = FLOOR_DB[openFloor - 1]?.[hourIdx];
+            const mid = ((ob.top + ob.bot) / 2) * ih;
+            return (
+              <motion.div key={openFloor} className="absolute z-20 flex flex-col items-center" style={{ left: (iw - slabW) / 2, width: slabW, top: mid - gap / 2 + 6, height: gap - 12, transformPerspective: 1600 }}
+                initial={{ opacity: 0, scale: 0.86, rotateX: 34, y: 24 }} animate={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                transition={{ duration: 0.75, ease, delay: 0.25 }}>
+                {up !== undefined && <Neighbor dir="up" f={openFloor + 1} db={up} />}
+                <div className="mt-3 flex w-full items-end justify-between px-6">
+                  <div>
+                    <p className="text-[48px] font-bold leading-none">{openFloor}층</p>
+                    <p className="num mt-2 text-[22px] font-bold" style={{ color: dbColor(db) }}>평균 {db}dB · {dbWord(db)}</p>
+                  </div>
+                  <button onClick={() => setOpenFloor(null)} aria-label="건물로 돌아가기" data-sfx="back" className="flex h-[68px] w-[68px] items-center justify-center rounded-full border border-white/25 bg-[#0E0F11]/85"><X size={32} /></button>
+                </div>
+                <div className="relative mt-2 w-full" style={{ height: slabH * SLAB_CROP[1] - slabH * SLAB_CROP[0] }}>
+                  <div className="absolute inset-x-0" style={{ top: -slabH * SLAB_CROP[0], height: slabH }}>
+                    <img src={SLAB_SRC} alt={`${openFloor}층 모형`} draggable={false} className="h-full w-full select-none" />
+                    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+                      {(['01', '02', '03', '04'] as const).map((k) => {
+                        const u = `${openFloor}${k}`, on = slabHover === u;
+                        return (
+                          <polygon key={k} points={QUAD[k].map(([x, y]) => `${x * 1000},${y * 1000}`).join(' ')} data-sfx="zoom" role="button" aria-label={`${u}호로 들어가기`}
+                            onMouseEnter={() => setSlabHover(u)} onMouseLeave={() => setSlabHover(null)} onClick={() => interactive(u) && onSelect(u)}
+                            className="cursor-pointer transition-[fill,stroke] duration-200" vectorEffect="non-scaling-stroke"
+                            fill={on ? 'rgba(201,184,245,0.30)' : 'rgba(255,255,255,0)'} stroke={on ? '#C9B8F5' : 'rgba(255,255,255,0)'} strokeWidth={3} />
+                        );
+                      })}
+                    </svg>
+                    {(['01', '02', '03', '04'] as const).map((k, i) => {
+                      const u = `${openFloor}${k}`, on = slabHover === u, topY = Math.min(...QUAD[k].map((p) => p[1]));
+                      return (
+                        <motion.span key={k} className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full px-3.5 py-1 text-[19px] font-bold transition-colors"
+                          style={{ left: `${CENTER[k][0] * 100}%`, top: `${topY * 100 - 2}%`, background: on ? '#C9B8F5' : 'rgba(14,15,17,0.85)', color: on ? '#0E0F11' : '#fff' }}
+                          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease, delay: 0.8 + i * 0.08 }}>
+                          {u}호
+                        </motion.span>
+                      );
+                    })}
+                  </div>
+                </div>
+                <p className="mt-3 flex items-center gap-2 text-[21px] font-bold text-white/70"><Hand size={22} /> 집을 누르면 안으로 들어가요</p>
+                <span className="flex-1" />
+                {down !== undefined && <Neighbor dir="down" f={openFloor - 1} db={down} />}
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>
       </motion.div>
       {/* 창을 통과하는 순간의 빛 — 큰 이미지에 필터를 거는 대신 위에 빛 막을 겹쳐서 가볍게 */}
       <motion.div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(55% 45% at 50% 36%, #fff6e8, #ffd9a8 45%, #c99b6a 80%)' }}
         initial={false} animate={{ opacity: sel ? [0, 0, 1] : 0 }} transition={sel ? { duration: 1.8, times: [0, 0.65, 1], ease: 'easeIn' } : { duration: 0.3 }} />
     </div>
+  );
+}
+
+/** 펼친 층 위·아래: 그 층과 맞닿은 이웃 층의 소리 */
+function Neighbor({ dir, f, db }: { dir: 'up' | 'down'; f: number; db: number }) {
+  return (
+    <span className="num flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#0E0F11]/85 px-4 py-1.5 text-[19px] font-bold text-white/80">
+      {dir === 'up' ? <ArrowUp size={18} /> : <ArrowDown size={18} />}{dir === 'up' ? '위층' : '아래층'} {f}F <span style={{ color: dbColor(db) }}>{db}dB</span>
+    </span>
   );
 }

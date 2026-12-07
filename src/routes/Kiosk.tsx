@@ -45,7 +45,7 @@ function KioskScreen() {
   useEffect(() => { if (joined && !sheet) { const ids = bubbleUnits.map((_, i) => setTimeout(() => play('pop'), 300 + i * 120)); if (guideOn()) ids.push(setTimeout(markBubblesSeen, 2600)); return () => ids.forEach(clearTimeout); } }, [!!joined, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
-      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant bubbles={joined && !sheet ? { units: bubbleUnits, label: joined.label } : undefined} />
+      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant floors bubbles={joined && !sheet ? { units: bubbleUnits, label: joined.label } : undefined} />
       {/* 영상을 미리 받아 두어 누르는 즉시 재생돼요 */}
       {!open && <video src={WINDOW_VIDEO} preload="auto" muted playsInline aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />}
       {/* 상단 바 */}
@@ -54,7 +54,7 @@ function KioskScreen() {
           <SaiMark size={84} />
           <div>
           <p className="text-[34px] font-bold leading-tight">{open ? `${open}호` : '7동 소리 지도'}</p>
-          <p className="mt-1 flex items-center gap-4 text-[20px] text-white/65"><span className="flex items-center gap-1.5 font-bold text-[#8FC7B1]"><Users size={20} /> 공용</span>{!open && <span className="flex items-center gap-1.5"><Hand size={20} /> 창문을 누르면 그 집으로</span>}</p>
+          <p className="mt-1 flex items-center gap-4 text-[20px] text-white/65"><span className="flex items-center gap-1.5 font-bold text-[#8FC7B1]"><Users size={20} /> 공용</span>{!open && <span className="flex items-center gap-1.5"><Hand size={20} /> 창문을 누르면 그 층이 열려요</span>}</p>
           </div>
         </div>
         <div className="flex items-center gap-6 text-[22px]">

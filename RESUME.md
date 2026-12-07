@@ -142,3 +142,8 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - 기기 화면 위 GuideLayer: 누를 곳 링+번호 말풍선+주변 어둡게, 아래 진행 바, 다음 기기로 1.8초 뒤 자동 이동, 기기 바뀔 때 STEP 장 카드. 대상은 data-guide 속성(bell, ack, dock-care, care-card, join, done-ok).
 - sessionStorage 'sai-guide'로 켜짐. 효과는 g-pulse/g-bob/g-pop/g-tap/g-ring(가벼운 모드에서도 transform·opacity만).
 - 배려시간: 이유를 PC 키보드로 직접 입력(TextComposer가 실제 textarea, Enter=완료), 카드마다 이유 표시.
+
+### 5-8. 층 열기 연출 (2026-12-07 밤, 인스타 3D 부동산 릴스 레퍼런스)
+- 키오스크 건물: 창에 손을 올리면 그 층 전체가 빛나고 '8층 52dB' 표시. 창을 누르면 위층은 들려 올라가고 아래층은 내려가며 그 층 모형(4채)이 펼쳐짐 → 위층/아래층 dB 표시 → 집을 누르면 기존 창문 진입 영상.
+- 모형 렌더: blender/floor_slab.py (scenes_home.blend 'Scene'의 집 한 채를 4채로 복제, 직교 카메라, CPU Cycles 40spp 2400x900) → public/renders/floor_slab.webp, 좌표 src/data/floor_slab.json.
+- 주의: Scene 카메라에 애니메이션이 있어서 지워야 함, GPU는 메모리 부족 → CPU 렌더.
