@@ -85,9 +85,9 @@ export default function Launcher() {
             </div>
             {([[<Layers size={18} />, '층 평균', <BedDouble size={18} />, '방별', 'dB'], [<MessageCircleQuestion size={18} />, '함께 묻기', <ClipboardList size={18} />, '민원', '말'], [<Moon size={18} />, '배려시간', <BellRing size={18} />, '신호', '배려']] as const).map(([a, al, b, bl, mid]) => (
               <div key={mid} className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-                <span className="flex items-center justify-center gap-1.5 rounded-full bg-[#8FC7B1]/12 py-1.5 text-[14px] font-bold text-[#8FC7B1]">{a}{al}</span>
+                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#8FC7B1]/10 py-1.5 text-[14px] font-bold text-[#8FC7B1]">{a}{al}</span>
                 <span className="text-[12px] text-white/40">{mid}</span>
-                <span className="flex items-center justify-center gap-1.5 rounded-full bg-[#C9B8F5]/14 py-1.5 text-[14px] font-bold text-[#C9B8F5]">{b}{bl}</span>
+                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#C9B8F5]/10 py-1.5 text-[14px] font-bold text-[#C9B8F5]">{b}{bl}</span>
               </div>
             ))}
           </motion.div>
@@ -143,7 +143,7 @@ function DeviceCard({ i, to, className = '', tag, title, feats, cta, children }:
       <span className="absolute left-5 top-5 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#07080d]/70 px-3.5 py-1.5 text-[14px] font-bold text-white/85">{tag}</span>
       <div className="absolute inset-x-6 bottom-6">
         <p className="text-[28px] font-bold leading-tight">{title}</p>
-        <div className="mt-2.5 flex flex-wrap gap-2">{feats.map(([ic, l]) => <span key={l} className="flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[14px] font-bold text-white/90">{ic}{l}</span>)}</div>
+        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">{feats.map(([ic, l]) => <span key={l} className="flex items-center gap-1.5 text-[14px] font-bold text-white/85">{ic}{l}</span>)}</div>
         <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-[#0E0F11] transition group-hover:gap-2.5">
           {cta} <ArrowRight size={16} />
         </span>

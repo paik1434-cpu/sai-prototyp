@@ -80,7 +80,7 @@ export function PostSheet({ onClose }: { onClose: () => void }) {
   const [toast, show] = useToast();
 
   return (
-    <Frame icon="post" title="사이포스트" sub={<><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><Users size={26} />같은 라인</span><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><EyeOff size={26} />익명</span></>} onClose={onClose} onBack={asking ? () => setAsking(false) : undefined} toast={toast}>
+    <Frame icon="post" title="사이포스트" sub={<><span className="flex items-center gap-2"><Users size={26} />같은 라인</span><span className="flex items-center gap-2"><EyeOff size={26} />익명</span></>} onClose={onClose} onBack={asking ? () => setAsking(false) : undefined} toast={toast}>
       <AnimatePresence mode="wait">
         {asking ? (
           <motion.div key="ask" className="flex flex-1 flex-col" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.3, ease }}>
@@ -105,7 +105,7 @@ export function PostSheet({ onClose }: { onClose: () => void }) {
               <p className="mt-2 text-[40px] font-bold leading-snug">“<span className="num">{at}</span>쯤 {snd}, 같은 시간에 들으셨나요?”</p>
             </div>
             <Pressable whileTap={tap} onClick={() => { ask(snd, at, ME); setAsking(false); show('이웃에게 물어봤어요'); }}
-              className="mt-auto rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] py-8 text-[44px] font-bold text-[#0E0F11]">익명으로 물어보기</Pressable>
+              className="mt-auto rounded-full bg-[#C9B8F5] py-8 text-[44px] font-bold text-[#0E0F11]">익명으로 물어보기</Pressable>
           </motion.div>
         ) : (
           <motion.div key="list" className="flex min-h-0 flex-1 flex-col" initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 60 }} transition={{ duration: 0.3, ease }}>
@@ -116,7 +116,7 @@ export function PostSheet({ onClose }: { onClose: () => void }) {
                 return (
                   <motion.article key={p.id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08, duration: 0.4, ease }}
                     className="rounded-[44px] border border-white/15 bg-white/[0.06] p-8">
-                    <div className="flex items-center gap-4 text-[26px] text-white/55"><span className="num rounded-full bg-white/10 px-4 py-1 font-bold text-white">{p.at}</span>{p.where}</div>
+                    <div className="flex items-center gap-4 text-[26px] text-white/55"><span className="num font-bold text-white">{p.at}</span>{p.where}</div>
                     <p className="mt-4 text-[46px] font-bold leading-snug">{p.sound}, 같은 시간에 들으셨나요?</p>
                     {done ? (
                       <div className="mt-6 flex items-center gap-4 rounded-[28px] bg-[#8FC7B1]/15 px-6 py-5 text-[30px] font-bold text-[#8FC7B1]">
@@ -164,7 +164,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
   const [writing, setWriting] = useState(location.hash.includes('write=1'));
   // 홍보 영상 09 장면: 배려시간(독) → 시간 고르기 → 함께하기 → 확인 = 4번 눌러요
   return (
-    <Frame icon="care" title="배려시간" sub={<><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><Users size={26} />우리 동</span><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><EyeOff size={26} />익명</span>
+    <Frame icon="care" title="배려시간" sub={<><span className="flex items-center gap-2"><Users size={26} />우리 동</span><span className="flex items-center gap-2"><EyeOff size={26} />익명</span>
       <button onClick={() => setProposing((v) => !v)} aria-label="새 배려시간 제안" aria-expanded={proposing}
         className="group relative ml-auto flex h-[64px] w-[64px] items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white focus-visible:ring-2 focus-visible:ring-white">
         <Plus size={34} className={`transition-transform ${proposing ? 'rotate-45' : ''}`} />
@@ -186,7 +186,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
             {why ? <span>{why}</span> : <span className="text-white/45">✎ 이유 (선택)</span>}
           </Pressable>
           <Pressable whileTap={tap} onClick={() => { const c = CARE_SLOTS[slot]; propose(c.label, c.range, why || '함께 쉬는 시간', ME); setWhy(''); setProposing(false); show('제안했어요'); }}
-            className="mt-5 w-full rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] py-6 text-[36px] font-bold text-[#0E0F11]">제안하기</Pressable>
+            className="mt-5 w-full rounded-full bg-[#C9B8F5] py-6 text-[36px] font-bold text-[#0E0F11]">제안하기</Pressable>
         </motion.div>
       ) : (
         <>
@@ -215,7 +215,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
           <Pressable whileTap={tap} data-sfx="send" disabled={pick === null || care[pick].joinedBy.includes(ME)}
             onClick={() => { if (pick === null) return; join(care[pick].id, ME); setDone(pick); }}
             className="mt-auto flex items-center justify-center gap-4 rounded-full bg-[#8FC7B1] py-8 text-[46px] font-bold text-[#0E2A20] disabled:opacity-35">
-            <Heart size={48} fill="currentColor" /> 함께하기
+            {pick === null ? '↑ 시간을 골라요' : care[pick].joinedBy.includes(ME) ? '이미 함께하는 중' : <><Heart size={48} fill="currentColor" /> 함께하기</>}
           </Pressable>
         </>
       )}
@@ -248,9 +248,9 @@ export function CounselSheet({ onClose }: { onClose: () => void }) {
   const [pick, setPick] = useState<number | null>(null);
   const [toast, show] = useToast();
   return (
-    <Frame icon="counsel" title="상담 안내" sub={<><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><Layers size={26} />1 → 2 → 3 순서</span></>} onClose={onClose} toast={toast}>
+    <Frame icon="counsel" title="상담 안내" sub={<><span className="flex items-center gap-2"><Layers size={26} />1 → 2 → 3 순서</span></>} onClose={onClose} toast={toast}>
       <div className="relative space-y-6 pl-[92px]">
-        <div className="absolute bottom-16 left-[38px] top-16 w-[4px] rounded-full bg-gradient-to-b from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] opacity-60" />
+        <div className="absolute bottom-16 left-[38px] top-16 w-[4px] rounded-full bg-[#C9B8F5] opacity-60" />
         {COUNSEL.map((c, i) => (
           <motion.button key={c.name} onClick={() => setPick(i)} whileTap={{ scale: 0.97 }}
             initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1, duration: 0.45, ease }}
@@ -273,7 +273,7 @@ export function CounselSheet({ onClose }: { onClose: () => void }) {
           
         </div>
         <Pressable whileTap={tap} onClick={() => show('관리사무소에 상담을 요청했어요')}
-          className="shrink-0 rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] px-9 py-6 text-[32px] font-bold text-[#0E0F11]">상담 요청</Pressable>
+          className="shrink-0 rounded-full bg-[#C9B8F5] px-9 py-6 text-[32px] font-bold text-[#0E0F11]">상담 요청</Pressable>
       </motion.div>
     </Frame>
   );
@@ -301,7 +301,7 @@ export function FloorSheet({ onClose, onPost }: { onClose: () => void; onPost: (
   const over = all.filter((x) => x.v > THRESHOLD).length;
   const posts = useSai((s) => s.saiPosts);
   return (
-    <Frame icon="map" title="오늘 우리 동" sub={<><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><Layers size={26} />층 평균</span><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5"><EyeOff size={26} />집 구분 없음</span></>} onClose={onClose} toast={null}>
+    <Frame icon="map" title="오늘 우리 동" sub={<><span className="flex items-center gap-2"><Layers size={26} />층 평균</span><span className="flex items-center gap-2"><EyeOff size={26} />집 구분 없음</span></>} onClose={onClose} toast={null}>
       <div className="grid grid-cols-3 gap-4">
         {[['가장 조용한 층', `${quiet}층`, 'night'], ['가장 조용한 시간', `${FLOOR_HOURS[calm]}시`, 'dawn'], ['기준을 넘은 순간', `${over}번`, 'report']].map(([l, v, ic], i) => (
           <motion.div key={l} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07, duration: 0.4, ease }}
@@ -327,7 +327,7 @@ export function FloorSheet({ onClose, onPost }: { onClose: () => void; onPost: (
       </div>
       {/* 사이포스트 공유 */}
       <motion.button whileTap={tap} onClick={onPost} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.4, ease }}
-        className="shine mt-auto flex items-center gap-6 rounded-[44px] p-7 text-left text-[#0E0F11]" style={{ background: 'linear-gradient(135deg, #f7a8e0 0%, #b99cf7 50%, #7aa7f7 100%)' }}>
+        className="shine mt-auto flex items-center gap-6 rounded-[44px] p-7 text-left text-[#0E0F11]" style={{ background: 'linear-gradient(160deg, #D9CDFB 0%, #C4B2F4 100%)' }}>
         <Ico n="post" size={96} />
         <div className="min-w-0 flex-1">
           <p className="text-[24px] font-bold">사이포스트 · 이웃끼리 나눈 질문 {posts.length}개</p>

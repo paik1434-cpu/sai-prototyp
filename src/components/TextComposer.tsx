@@ -35,7 +35,7 @@ export function TextComposer({ title, placeholder, suggestions, onDone, onClose,
 
   const Key = ({ label, onPress, w = 1, tone = 'key' }: { label: React.ReactNode; onPress: () => void; w?: number; tone?: 'key' | 'fn' | 'go' }) => (
     <motion.button type="button" whileTap={{ scale: 0.9 }} onPointerDown={(e) => { e.preventDefault(); onPress(); }}
-      className={`flex items-center justify-center rounded-[18px] font-bold ${tone === 'go' ? 'bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] text-[#0E0F11]' : tone === 'fn' ? 'bg-white/[0.16]' : 'bg-white/[0.09]'}`}
+      className={`flex items-center justify-center rounded-[18px] font-bold ${tone === 'go' ? 'bg-[#C9B8F5] text-[#0E0F11]' : tone === 'fn' ? 'bg-white/[0.16]' : 'bg-white/[0.09]'}`}
       style={{ flex: w, height: px(92), fontSize: px(38) }}>{label}</motion.button>
   );
 

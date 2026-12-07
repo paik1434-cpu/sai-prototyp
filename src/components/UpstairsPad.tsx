@@ -43,7 +43,7 @@ export function UpstairsPad() {
                 </motion.div>
               </div>
               <div className="mt-24 flex items-center gap-3 rounded-full bg-white/10 px-6 py-3 text-[26px] font-bold">
-                <Moon size={28} className="text-[#C9B8F5]" /> 쉿 <span className="text-white/40">·</span> <EyeOff size={24} className="text-white/60" />
+                <Moon size={28} className="text-[#C9B8F5]" /> 쉿 <span className="text-white/40">·</span> <EyeOff size={24} className="text-white/60" /> <span className="text-white/60">익명</span>
               </div>
               <motion.button whileTap={{ scale: 0.94 }} onClick={() => seen('802')} data-sfx="select"
                 className="mt-8 flex items-center gap-3 rounded-full bg-white px-12 py-5 text-[30px] font-bold text-[#0E0F11]">

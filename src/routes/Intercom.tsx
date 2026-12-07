@@ -129,11 +129,11 @@ function IntercomScreen({ unit }: { unit: string }) {
               </div>
             )}
             {tab === 'complaint' && (
-              <motion.button whileTap={{ scale: 0.94 }} onClick={() => setReporting(true)} className="ml-2 flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] px-5 py-2.5 text-[20px] font-bold text-[#0E0F11]"><Megaphone size={22} /> 신고하기</motion.button>
+              <motion.button whileTap={{ scale: 0.94 }} onClick={() => setReporting(true)} className="ml-2 flex items-center gap-2 whitespace-nowrap rounded-full bg-[#C9B8F5] px-5 py-2.5 text-[20px] font-bold text-[#0E0F11]"><Megaphone size={22} /> 신고하기</motion.button>
             )}</div>
         )}
         <div className="glass flex items-center gap-4 rounded-full border border-white/20 px-6 py-2.5">
-          {tab === 'home' && <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C9B8F5]/15 px-3 py-1 text-[17px] font-bold text-[#C9B8F5]"><Lock size={17} /> 우리 집만</span>}
+          {tab === 'home' && <span className="flex items-center gap-1.5 whitespace-nowrap text-[17px] font-bold text-[#C9B8F5]"><Lock size={17} /> 우리 집만</span>}
           <span className="whitespace-nowrap text-[18px] text-white/60">12월 3일 수</span>
           <span className="num text-[30px] font-bold leading-none">22:45</span>
         </div>
@@ -142,7 +142,7 @@ function IntercomScreen({ unit }: { unit: string }) {
       <Toast msg={toast.msg} />
       {/* 큰 유리 패널 */}
       <motion.section initial={{ opacity: 0, y: 40, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...spring, delay: 0.05 }}
-        className="glass absolute bottom-6 left-[156px] right-7 top-[112px] overflow-hidden rounded-[48px] border border-white/25 p-5 [backdrop-filter:blur(40px)_saturate(180%)]">
+        className="glass absolute bottom-6 left-[156px] right-7 top-[112px] overflow-hidden rounded-[48px] border border-white/25 p-5">
         <AnimatePresence mode="wait">
           <motion.main key={tab} className={`absolute inset-0 ${tab === 'home' ? 'p-5' : 'p-7'}`}
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
@@ -372,7 +372,7 @@ function NoComplaint({ onReport }: { onReport: () => void }) {
       <ClipboardList size={64} className="text-sub" />
       <p className="mt-4 text-[40px] font-bold">진행 중인 민원이 없어요</p>
       <p className="mt-2 text-[24px] text-sub">누구 소리인지 모를 땐, 사이포스트로 먼저 이웃에게 물어봐요</p>
-      <motion.button whileTap={{ scale: 0.94 }} onClick={onReport} className="shine mt-8 flex items-center gap-3 rounded-full bg-gradient-to-r from-[#F7A8E0] via-[#B99CF7] to-[#7AA7F7] px-10 py-5 text-[30px] font-bold text-[#0E0F11]"><Icon3D name="report" size={64} /> 소음 신고하기</motion.button>
+      <motion.button whileTap={{ scale: 0.94 }} onClick={onReport} className="shine mt-8 flex items-center gap-3 rounded-full bg-[#C9B8F5] px-10 py-5 text-[30px] font-bold text-[#0E0F11]"><Icon3D name="report" size={64} /> 소음 신고하기</motion.button>
     </div>
   );
 }

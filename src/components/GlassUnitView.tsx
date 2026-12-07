@@ -115,7 +115,7 @@ export function GlassUnitView({ unit, hourIdx, setHourIdx, onBack }: { unit: str
 
           {/* 사이포스트 */}
           {post && (
-            <motion.section {...tile(3)} className="shine mt-6 rounded-[48px] p-8 text-[#0E0F11]" style={{ background: 'linear-gradient(135deg, #f7a8e0 0%, #b99cf7 50%, #7aa7f7 100%)' }}>
+            <motion.section {...tile(3)} className="shine mt-6 rounded-[48px] p-8 text-[#0E0F11]" style={{ background: 'linear-gradient(160deg, #D9CDFB 0%, #C4B2F4 100%)' }}>
               <p className="flex items-center gap-2 text-[24px] font-bold"><MessageCircleQuestion size={28} /> 사이포스트 · {post.where}</p>
               <p className="mt-1 text-[36px] font-bold leading-tight"><span className="num">{post.at}</span>쯤 {post.sound}, 같은 시간에 들으셨나요?</p>
               {done ? <div className="mt-3 rounded-[24px] bg-black/45 p-4 text-white"><SaiPostResult post={post} size={22} /></div> : (

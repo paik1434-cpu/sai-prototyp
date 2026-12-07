@@ -158,7 +158,7 @@ function Check({ slot, sound, dir, picked, onSend, custom, onWrite }: { slot: Ti
       </motion.button>
       <p className="mt-5 text-center text-[24px] text-white/55">이름 · 호수는 전해지지 않아요</p>
       <motion.button whileTap={{ scale: 0.95 }} onClick={onSend} data-sfx="none"
-        className="shine mt-auto flex items-center justify-center gap-4 rounded-full py-8 text-[44px] font-bold text-[#0E0F11]" style={{ background: 'linear-gradient(135deg,#f7a8e0,#b99cf7 50%,#7aa7f7)' }}>
+        className="shine mt-auto flex items-center justify-center gap-4 rounded-full py-8 text-[44px] font-bold text-[#0E0F11]" style={{ background: 'linear-gradient(160deg, #D9CDFB 0%, #C4B2F4 100%)' }}>
         <img src={icon3d('report')} alt="" className="h-[84px] w-[84px] -my-4" /> 익명으로 보내기
       </motion.button>
     </>

@@ -16,7 +16,7 @@ import type { Complaint, ReplyType } from '../lib/types';
 export const spring = { type: 'spring', stiffness: 260, damping: 24 } as const;
 export const rise = (i: number) => ({ initial: { opacity: 0, y: 28, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { ...spring, delay: 0.12 + i * 0.07 } });
 export const LIVING_SRC = `${import.meta.env.BASE_URL}renders/living.jpg`;
-export const PINK = 'linear-gradient(135deg, #f7a8e0 0%, #b99cf7 50%, #7aa7f7 100%)';
+export const PINK = 'linear-gradient(160deg, #D9CDFB 0%, #C4B2F4 100%)';
 
 const STEP_TITLE: Record<string, string> = {
   received: '민원이 접수됐어요', reviewed: '관리사무소가 확인했어요', delivered: '위층에 전해졌어요',
@@ -138,7 +138,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
           <div className="relative min-w-0">
             <p className="text-[17px] font-bold text-white/60">방향</p>
             <p className="flex items-center gap-1.5 text-[22px] font-bold leading-tight text-peach"><Compass size={22} className="shrink-0" />{mode === 'upstairs' ? '우리 집 안' : DIRECTION[unit]}</p>
-            <p className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[15px] font-bold text-white/70"><Lock size={15} /> dB만 기록</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[15px] font-bold text-white/60"><Lock size={15} /> dB만 기록</p>
           </div>
         </motion.div>
         {mode === 'downstairs' && mine && <DownTiles c={mine} go={go} toast={toast} />}
