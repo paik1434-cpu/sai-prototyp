@@ -17,6 +17,7 @@ const Office = lazy(() => import('./routes/Office'));
 const Demo = lazy(() => import('./routes/Demo'));
 const Kiosk = lazy(() => import('./routes/Kiosk'));
 const Showcase = lazy(() => import('./routes/Showcase'));
+const Webtoon = lazy(() => import('./routes/Webtoon'));
 
 installSfx();
 initLite();
@@ -45,6 +46,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/demo" element={<Demo />} />
             <Route path="/show/kiosk" element={<Showcase kind="kiosk" />} />
             <Route path="/show/intercom/:unit" element={<Showcase kind="intercom" />} />
+            <Route path="/webtoon" element={<Webtoon />} />
             <Route path="*" element={<Launcher />} />
           </Routes>
         </Suspense>

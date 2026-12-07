@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, BellRing, Building2, Check, ChevronRight, EyeOff, Hand, Heart, House, Lock, Moon, Play, Sun, Sunrise, Users, Volume2 } from 'lucide-react';
+import { ArrowRight, BellRing, BookOpen, Building2, Check, ChevronRight, EyeOff, Hand, Heart, House, Lock, Moon, Play, Sun, Sunrise, Users, Volume2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { SaiMark, SaiWordmark } from '../components/SaiLogo';
@@ -69,10 +69,15 @@ export default function Launcher() {
             )}
           </motion.div>
           <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 인터폰 → 키오스크</motion.p>
-          {/* 층간소음 유형 검사 QR: 넓은 화면은 제목 오른쪽, 좁으면 시작 버튼 아래 */}
-          <motion.div {...rise(5)} className="mt-5 min-[1440px]:absolute min-[1440px]:bottom-0 min-[1440px]:right-0 min-[1440px]:mt-0">
-            <QuizQr />
-          </motion.div>
+          {/* 웹툰(왼쪽) · 층간소음 유형 검사 QR(오른쪽): 넓은 화면은 제목 양옆, 좁으면 시작 버튼 아래 나란히 */}
+          <div className="mt-5 flex flex-wrap justify-center gap-3 min-[1440px]:contents">
+            <motion.div {...rise(5)} className="min-[1440px]:absolute min-[1440px]:bottom-0 min-[1440px]:left-0">
+              <WebtoonCard />
+            </motion.div>
+            <motion.div {...rise(5)} className="min-[1440px]:absolute min-[1440px]:bottom-0 min-[1440px]:right-0">
+              <QuizQr />
+            </motion.div>
+          </div>
         </header>
 
         {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}
@@ -121,6 +126,23 @@ function QuizQr() {
         <span className="num mt-2 flex items-center gap-1.5 text-[14px] text-white/55">10문항 · 약 2분 · 4가지 유형 <ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></span>
       </span>
     </a>
+  );
+}
+
+/** 사이 웹툰 들어가기 (#/webtoon) — 완성본 전에는 준비 중 화면 */
+function WebtoonCard() {
+  return (
+    <Link to="/webtoon" data-sfx="open" aria-label="사이 웹툰 보기"
+      className="group flex items-center gap-4 rounded-[24px] border border-white/15 bg-[#0f1119]/85 p-3 pr-5 text-left transition hover:border-[#C9B8F5]/60 hover:bg-[#151726]">
+      <span className="flex h-[124px] w-[124px] shrink-0 items-center justify-center rounded-[16px] bg-[#C9B8F5]/15 text-[#C9B8F5] transition group-hover:scale-[1.04]">
+        <BookOpen size={44} />
+      </span>
+      <span className="min-w-0">
+        <span className="text-[14px] font-bold text-[#C9B8F5]">사이 웹툰</span>
+        <span className="mt-1 block text-[19px] font-bold leading-snug">층간소음 이야기를<br />만화로 봐요</span>
+        <span className="mt-2 flex items-center gap-1.5 text-[14px] text-white/55">눌러서 보기 <ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></span>
+      </span>
+    </Link>
   );
 }
 
