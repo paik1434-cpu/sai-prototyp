@@ -48,7 +48,7 @@ export function GuideLayer() {
   useEffect(() => {
     setReady(false);
     if (!step || card) return;
-    const id = setTimeout(() => setReady(true), 1100);
+    const id = setTimeout(() => setReady(true), 450);
     return () => clearTimeout(id);
   }, [g.cur, card]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -60,13 +60,13 @@ export function GuideLayer() {
     if (!g.free) { wasTour.current = true; return; }
     if (!wasTour.current) return;
     wasTour.current = false;
-    const t1 = setTimeout(() => setFreeNote(true), 500), t2 = setTimeout(() => setFreeNote(false), 3400);
+    const t1 = setTimeout(() => setFreeNote(true), 200), t2 = setTimeout(() => setFreeNote(false), 1800);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [g.on, g.free, g.chapter]);
 
   // 넘김 중엔 같은 단추를 두 번 못 누르게: 카드가 먼저 사라진 뒤 넘어가요
   const busy = useRef(false);
-  const go = (fn: () => void) => { if (busy.current) return; busy.current = true; setReady(false); setTimeout(() => { fn(); busy.current = false; }, 260); };
+  const go = (fn: () => void) => { if (busy.current) return; busy.current = true; setReady(false); setTimeout(() => { fn(); busy.current = false; }, 140); };
   const next = () => step && go(() => markSeen(step.key));
   const prev = () => pos > 0 && go(() => unsee(list[pos - 1][0].key));
 
@@ -86,7 +86,7 @@ export function GuideLayer() {
           <motion.div key="spot" data-guide-spot className="pointer-events-none fixed z-[60]"
             initial={{ opacity: 0, left: rect.x - 10, top: rect.y - 10, width: rect.width + 20, height: rect.height + 20 }}
             animate={{ opacity: 1, left: rect.x - 10, top: rect.y - 10, width: rect.width + 20, height: rect.height + 20 }}
-            exit={{ opacity: 0 }} transition={{ duration: 0.75, ease, opacity: { duration: 0.5 } }}>
+            exit={{ opacity: 0 }} transition={{ duration: 0.4, ease, opacity: { duration: 0.25 } }}>
             <span className="absolute inset-0 rounded-[28px] border-[3px] border-[#C9B8F5]" style={{ outline: '200vmax solid rgb(4 5 9 / 0.55)' }} />
             {ready && <span className="g-pulse absolute inset-0 rounded-[28px] border-[3px] border-[#C9B8F5]" />}
           </motion.div>
@@ -102,7 +102,7 @@ export function GuideLayer() {
       {/* 설명이 끝나면: 이제 자유롭게 */}
       <AnimatePresence>
         {freeNote && here && (
-          <motion.div key="free" initial={{ opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease }}
+          <motion.div key="free" initial={{ opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease }}
             className="pointer-events-none fixed inset-x-0 top-[38%] z-[66] flex justify-center">
             <span className="flex items-center gap-3 rounded-full bg-white py-3 pl-3 pr-7 text-[22px] font-bold text-[#0E0F11] shadow-[0_18px_50px_rgb(0_0_0/0.45)]">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C9B8F5]"><Hand size={22} /></span>
@@ -207,11 +207,11 @@ function Tip({ r, step, pos, count, onNext, onPrev, onFree }: { r: DOMRect; step
   const arrow = Math.min(Math.max(cx - left, 24), TIP_W - 24);
   const vert = side === 'above' ? { bottom: innerHeight - r.y + 24 } : side === 'below' ? { top: r.bottom + 24 } : { top: r.y + 28 };
   const last = pos === count - 1;
-  const item = (d: number) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease, delay: d } });
+  const item = (d: number) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25, ease, delay: d * 0.35 } });
   return (
     <motion.div role="dialog" aria-label={step.title}
       initial={{ opacity: 0, y: side === 'above' ? 10 : -10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.22 } }}
-      transition={{ duration: 0.5, ease }}
+      transition={{ duration: 0.25, ease }}
       className="fixed z-[61] rounded-[22px] bg-white p-5 text-left text-[#0E0F11] shadow-[0_18px_50px_rgb(0_0_0/0.45)]" style={{ left, width: TIP_W, ...vert }}>
       {side !== 'inside' && <span className={`absolute h-3.5 w-3.5 -translate-x-1/2 rotate-45 bg-white ${side === 'above' ? '-bottom-1.5' : '-top-1.5'}`} style={{ left: arrow }} />}
       <motion.div {...item(0.05)} className="flex items-center gap-1.5">

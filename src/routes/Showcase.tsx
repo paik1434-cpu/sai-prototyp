@@ -18,7 +18,7 @@ const SCENES = {
 export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
   const s = SCENES[kind];
   const [qs] = useSearchParams();
-  const [ui, setUi] = useState(qs.get('skip') === '1');
+  const [ui, setUi] = useState(qs.get('walk') !== '1');
   const vid = useRef<HTMLVideoElement>(null);
   const done = () => { if (!ui) { setUi(true); play('open'); } };
   useEffect(() => { const id = setTimeout(done, 9000); return () => clearTimeout(id); }); // 영상이 안 열려도 넘어가요
@@ -26,11 +26,11 @@ export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
   return (
     <div className="fixed inset-0 overflow-hidden bg-black" onClick={() => !ui && done()}>
       {/* 블렌더 영상 → 끝나면 흐린 배경 */}
-      <motion.video ref={vid} src={s.video} poster={s.poster} autoPlay muted playsInline onEnded={done} onError={done}
+      <motion.video ref={vid} src={s.video} poster={s.poster} autoPlay={!ui} muted playsInline onEnded={done} onError={done}
         className="absolute inset-0 h-full w-full object-cover will-change-transform"
         animate={{ scale: ui ? 1.06 : 1 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
       {/* 영상 위에 어둠 막만 올려요 (움직이는 흐림 필터는 버벅임의 주범이라 빼요) */}
-      <motion.div className="pointer-events-none absolute inset-0 bg-[#06070c]" initial={false} animate={{ opacity: ui ? 0.72 : 0 }} transition={{ duration: 1.2 }} />
+      <motion.div className="pointer-events-none absolute inset-0 bg-[#06070c]" initial={{ opacity: ui ? 0.72 : 0 }} animate={{ opacity: ui ? 0.72 : 0 }} transition={{ duration: 1.2 }} />
       {/* 영화 같은 위·아래 띠 + 장소 자막 */}
       <AnimatePresence>
         {!ui && (
@@ -49,8 +49,8 @@ export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
 
       {/* 실제 UI: 영상 속 화면 자리에서 커져 나오며 선명해져요 */}
       {ui && (
-        <motion.div className="show-ui absolute inset-0" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+        <motion.div className="show-ui absolute inset-0" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
           {kind === 'kiosk' ? <Kiosk /> : <Intercom />}
         </motion.div>
       )}

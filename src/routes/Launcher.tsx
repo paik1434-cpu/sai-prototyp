@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, BellRing, Building2, Check, ChevronRight, EyeOff, Hand, Heart, House, Lock, Moon, Play, Sun, Sunrise, Users, Volume2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { SaiMark } from '../components/SaiLogo';
+import { SaiMark, SaiWordmark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
 import { LIVING_SRC } from '../components/GlassIntercomHome';
@@ -39,7 +39,7 @@ export default function Launcher() {
 
       <div className="relative mx-auto flex min-h-full max-w-[1320px] flex-col px-5 pb-6 pt-6 md:min-h-screen md:px-10">
         <motion.nav {...rise(0)} className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-2.5 text-[20px] font-bold"><SaiMark size={34} animate={false} /> 사이</span>
+          <span className="flex items-center gap-2.5"><SaiMark size={34} animate={false} /><SaiWordmark size={26} /></span>
           <span className="hidden items-center gap-2 text-[15px] text-white/55 md:flex"><Hand size={16} /> 시연 시작을 누르면 기능을 하나씩 설명해 드려요</span>
         </motion.nav>
 
