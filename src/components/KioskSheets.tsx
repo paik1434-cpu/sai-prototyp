@@ -153,6 +153,7 @@ const CARE_ICON: Record<string, string> = { 'C-1': 'night', 'C-2': 'evening', 'C
 export function CareSheet({ onClose }: { onClose: () => void }) {
   const care = useSai((s) => s.careTimes);
   const join = useSai((s) => s.joinCareTime);
+  const leave = useSai((s) => s.leaveCareTime);
   const max = Math.max(...care.map((c) => c.count));
   const [toast, show] = useToast();
   const propose = useSai((s) => s.proposeCareTime);
@@ -212,11 +213,18 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
               );
             })}
           </div>
-          <Pressable whileTap={tap} data-sfx="send" disabled={pick === null || care[pick].joinedBy.includes(ME)}
-            onClick={() => { if (pick === null) return; join(care[pick].id, ME); setDone(pick); }}
-            className="mt-auto flex items-center justify-center gap-4 rounded-full bg-[#8FC7B1] py-8 text-[46px] font-bold text-[#0E2A20] disabled:opacity-35">
-            {pick === null ? '↑ 시간을 골라요' : care[pick].joinedBy.includes(ME) ? '이미 함께하는 중' : <><Heart size={48} fill="currentColor" /> 함께하기</>}
-          </Pressable>
+          {pick !== null && care[pick].joinedBy.includes(ME) ? (
+            <Pressable whileTap={tap} data-sfx="back" onClick={() => { leave(care[pick].id, ME); show('함께하기를 취소했어요'); }}
+              className="mt-auto flex items-center justify-center gap-4 rounded-full border-2 border-white/30 py-8 text-[42px] font-bold text-white/85">
+              <X size={44} /> {care[pick].label} 함께하기 취소
+            </Pressable>
+          ) : (
+            <Pressable whileTap={tap} data-sfx="send" disabled={pick === null}
+              onClick={() => { if (pick === null) return; join(care[pick].id, ME); setDone(pick); }}
+              className="mt-auto flex items-center justify-center gap-4 rounded-full bg-[#8FC7B1] py-8 text-[46px] font-bold text-[#0E2A20] disabled:opacity-35">
+              {pick === null ? '↑ 시간을 골라요' : <><Heart size={48} fill="currentColor" /> 함께하기</>}
+            </Pressable>
+          )}
         </>
       )}
       {/* 완료: 큰 체크 + 시간 + 함께하는 세대 → 확인을 누르면 정면 화면에서 창문마다 말풍선이 떠요 */}

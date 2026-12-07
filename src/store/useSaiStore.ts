@@ -31,6 +31,7 @@ interface Actions {
   sendSignal: (from: string, text: string) => boolean;
   markSignalsSeen: (to: string) => void;
   joinCareTime: (id: string, unit: string) => void;
+  leaveCareTime: (id: string, unit: string) => void;
   setLaundryShift: (v: boolean) => void;
   reset: () => void;
 }
@@ -107,6 +108,12 @@ export const useSai = create<Store>((set, get) => {
       commit((s) => ({
         careTimes: s.careTimes.map((c) =>
           c.id !== id || c.joinedBy.includes(unit) ? c : { ...c, count: c.count + 1, joinedBy: [...c.joinedBy, unit] },
+        ),
+      })),
+    leaveCareTime: (id, unit) =>
+      commit((s) => ({
+        careTimes: s.careTimes.map((c) =>
+          c.id !== id || !c.joinedBy.includes(unit) ? c : { ...c, count: Math.max(0, c.count - 1), joinedBy: c.joinedBy.filter((u) => u !== unit) },
         ),
       })),
     setLaundryShift: (v) => commit(() => ({ laundryShift: v })),
