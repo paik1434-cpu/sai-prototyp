@@ -69,15 +69,15 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
         <div className="relative z-10 flex items-start justify-between px-7 pt-5">
           {scene === 'building' ? (
             <div>
-              <p className="text-[18px] font-bold text-white/65">우리 동 · 층 평균 · {FLOOR_HOURS[hourIdx]}시</p>
               <p className="text-[34px] font-bold leading-tight">{parseUnit(unit).floor}층 <span className="num" style={{ color: dbColor(FLOOR_DB[parseUnit(unit).floor][hourIdx]) }}>{FLOOR_DB[parseUnit(unit).floor][hourIdx]}dB</span>
                 <span className="ml-2 text-[20px] font-medium text-white/60">동 평균 {buildingAvg(hourIdx)}dB</span></p>
+              <p className="mt-0.5 text-[17px] text-white/60">층 평균 · {FLOOR_HOURS[hourIdx]}시</p>
             </div>
           ) : (
           <div>
-            <p className="text-[18px] font-bold text-white/65">{mode === 'upstairs' ? '우리 집에서 난 소리' : '우리 집에 들린 소리'} · {FLOOR_HOURS[hourIdx]}시</p>
             <p className="text-[34px] font-bold leading-tight">{ROOM_LABEL[room]} <span className="num" style={{ color: col }}>{dbs[room]}dB</span>
               <span className="ml-2 text-[20px] font-medium text-white/60">{dbWord(dbs[room])}</span></p>
+            <p className="mt-0.5 text-[17px] text-white/60">{mode === 'upstairs' ? '우리 집에서 난 소리' : '우리 집에 들린 소리'} · {FLOOR_HOURS[hourIdx]}시</p>
           </div>
           )}
           <div className="glass relative flex rounded-full border border-white/20 p-1 text-[18px] font-bold" role="tablist">

@@ -6,7 +6,7 @@ import { useSai } from '../store/useSaiStore';
 import { SaiMark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
-import { LIVING_SRC, PINK } from '../components/GlassIntercomHome';
+import { LIVING_SRC } from '../components/GlassIntercomHome';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 /** 가벼운 등장: 투명도 + 짧은 위치 이동만 (transform·opacity 만 써서 저사양에서도 부드러워요) */
@@ -42,7 +42,7 @@ export default function Launcher() {
         <div className="absolute inset-0 bg-[radial-gradient(110%_75%_at_50%_0%,transparent_25%,#07080d_92%)]" />
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-[1320px] flex-col px-5 pb-8 pt-6 md:h-screen md:min-h-[700px] md:px-10 md:pb-6">
+      <div className="relative mx-auto flex min-h-full max-w-[1320px] flex-col px-5 pb-8 pt-6 md:min-h-screen md:px-10 md:pb-6">
         {/* 위쪽 바 */}
         <motion.nav {...rise(0)} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-2.5 text-[20px] font-bold"><SaiMark size={34} animate={false} /> 사이</span>
@@ -54,10 +54,9 @@ export default function Launcher() {
 
         {/* 제목 */}
         <header className="mt-8 shrink-0 text-center md:mt-6">
-          <motion.p {...rise(1)} className="text-[15px] font-bold tracking-[0.18em] text-[#C9B8F5]">층간소음 소통 서비스</motion.p>
-          <motion.h1 {...rise(2)} className="mt-3 text-[44px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[60px]">
+                    <motion.h1 {...rise(2)} className="mt-3 text-[44px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[60px] md:[@media(max-height:820px)]:text-[48px]">
             마주치지 않아도,
-            <span className="block bg-clip-text text-transparent" style={{ backgroundImage: PINK }}>전해지고 보이게.</span>
+            <span className="block text-[#C9B8F5]">전해지고 보이게.</span>
           </motion.h1>
           <motion.p {...rise(3)} className="mx-auto mt-3 max-w-[600px] text-[17px] leading-relaxed text-white/72 md:text-[18px]">
             소리는 크기(dB)로만 보여 주고, 마음은 부드러운 말로 전해요.<br className="hidden md:block" /> 얼굴을 마주하지 않아도 서로를 이해할 수 있어요.
@@ -65,7 +64,7 @@ export default function Launcher() {
         </header>
 
         {/* 두 기기 + 지금 소리 + 흐름 */}
-        <div className="mt-8 grid gap-4 md:mt-7 md:min-h-0 md:flex-1 md:grid-cols-12 md:grid-rows-[minmax(0,0.68fr)_minmax(0,1.32fr)]">
+        <div className="mt-8 grid gap-4 md:mt-7 md:flex-1 md:grid-cols-12 md:grid-rows-[auto_minmax(min-content,1fr)]">
           <DeviceCard i={4} to="/show/kiosk?frame=0" className="md:col-span-5 md:row-span-2"
             tag={<><Users size={15} /> 공용 · 모두가 봐요</>} title="엘리베이터 키오스크" feats={[[<Building2 size={18} />, '우리 동'], [<Layers size={18} />, '층 평균'], [<MessageCircleQuestion size={18} />, '사이포스트'], [<Moon size={18} />, '배려시간']]}
             cta="키오스크 둘러보기">
@@ -79,15 +78,15 @@ export default function Launcher() {
           </DeviceCard>
 
           {/* 공용 vs 개인 — 무엇이 어디에 보이는지 아이콘으로 비교 */}
-          <motion.div {...rise(6)} className="flex min-h-0 flex-col justify-center gap-1.5 rounded-[32px] border border-white/12 bg-[#11131c]/80 px-4 py-3 md:col-span-3">
+          <motion.div {...rise(6)} className="flex min-h-0 flex-col justify-center gap-1 rounded-[32px] border border-white/12 bg-[#11131c]/80 px-4 py-2.5 md:col-span-3">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 text-center text-[13px] font-bold text-white/55">
               <span className="flex items-center justify-center gap-1"><Users size={14} />키오스크</span><span /><span className="flex items-center justify-center gap-1"><Lock size={14} />인터폰</span>
             </div>
             {([[<Layers size={18} />, '층 평균', <BedDouble size={18} />, '방별', 'dB'], [<MessageCircleQuestion size={18} />, '함께 묻기', <ClipboardList size={18} />, '민원', '말'], [<Moon size={18} />, '배려시간', <BellRing size={18} />, '신호', '배려']] as const).map(([a, al, b, bl, mid]) => (
               <div key={mid} className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#8FC7B1]/10 py-1.5 text-[14px] font-bold text-[#8FC7B1]">{a}{al}</span>
+                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#8FC7B1]/10 py-1 [@media(min-height:860px)]:py-1.5 text-[14px] font-bold text-[#8FC7B1]">{a}{al}</span>
                 <span className="text-[12px] text-white/40">{mid}</span>
-                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#C9B8F5]/10 py-1.5 text-[14px] font-bold text-[#C9B8F5]">{b}{bl}</span>
+                <span className="flex items-center justify-center gap-1.5 rounded-[10px] bg-[#C9B8F5]/10 py-1 [@media(min-height:860px)]:py-1.5 text-[14px] font-bold text-[#C9B8F5]">{b}{bl}</span>
               </div>
             ))}
           </motion.div>
@@ -99,7 +98,7 @@ export default function Launcher() {
               <button onClick={reset} data-sfx="back" aria-label="처음 상태로" title="처음 상태로"
                 className="flex h-8 w-8 items-center justify-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-white active:scale-90"><RotateCcw size={15} /></button>
             </div>
-            <ol className="mt-1.5 flex min-h-0 flex-1 flex-col justify-between">
+            <ol className="mt-2 flex min-h-0 flex-1 flex-col justify-center gap-2">
               {flow.map(([ic, t, to, ok], k) => (
                 <li key={t}>
                   <Link to={to} data-sfx="open" className="flex items-center gap-3 rounded-[14px] px-1.5 py-1 transition hover:bg-white/[0.06] active:scale-[0.98]">
@@ -115,7 +114,7 @@ export default function Launcher() {
         </div>
 
         {/* 지키는 약속 */}
-        <motion.ul {...rise(8)} className="mt-4 grid shrink-0 gap-3 md:grid-cols-3">
+        <motion.ul {...rise(8)} className="mt-4 flex shrink-0 flex-col gap-3 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-center md:gap-0 md:divide-x md:divide-white/10">
           <Promise icon={<EyeOff size={20} />} title="익명" desc="받는 집엔 보낸 호수가 안 보여요" />
           <Promise icon={<Volume2 size={20} />} title="dB만" desc="소리는 저장하지 않아요" />
           <Promise icon={<Heart size={20} />} title="부드러운 말" desc="보내기 전에 말을 다듬어요" />
@@ -156,9 +155,9 @@ function DeviceCard({ i, to, className = '', tag, title, feats, cta, children }:
 
 function Promise({ icon, title, desc }: { icon: ReactNode; title: string; desc: string }) {
   return (
-    <li className="flex items-start gap-3.5 rounded-[24px] border border-white/10 bg-[#11131c]/70 px-5 py-3">
-      <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C9B8F5]/15 text-[#C9B8F5]">{icon}</span>
-      <span><b className="block text-[16px]">{title}</b><span className="text-[14px] leading-relaxed text-white/60 [@media(max-height:820px)]:hidden">{desc}</span></span>
+    <li className="flex items-center gap-3 md:px-8">
+      <span className="text-[#C9B8F5]">{icon}</span>
+      <span className="text-[15px]"><b>{title}</b> <span className="text-white/60">{desc}</span></span>
     </li>
   );
 }

@@ -52,9 +52,8 @@ function KioskScreen() {
         <div className="flex items-center gap-5">
           <SaiMark size={84} />
           <div>
-          <p className="flex items-center gap-2 text-[22px] font-bold text-[#8FC7B1]"><Users size={22} /> 공용 · 7동 엘리베이터 홀</p>
-          <p className="text-[30px] font-bold">{open ? `${open}호` : '우리 동 소리 지도'}</p>
-          {!open && <p className="flex items-center gap-2 text-[20px] text-white/60"><Hand size={20} /> 창문 누르기 · dB만</p>}
+          <p className="text-[34px] font-bold leading-tight">{open ? `${open}호` : '7동 소리 지도'}</p>
+          <p className="mt-1 flex items-center gap-4 text-[20px] text-white/65"><span className="flex items-center gap-1.5 font-bold text-[#8FC7B1]"><Users size={20} /> 공용</span>{!open && <span className="flex items-center gap-1.5"><Hand size={20} /> 창문을 누르면 그 집으로</span>}</p>
           </div>
         </div>
         <div className="flex items-center gap-6 text-[22px]">

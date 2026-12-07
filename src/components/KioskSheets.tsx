@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, EyeOff, Heart, Layers, Plus, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Check, EyeOff, Heart, Layers, Pencil, Plus, Users, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSai } from '../store/useSaiStore';
 import { FLOOR_DB, FLOOR_HOURS, THRESHOLD } from '../store/mock';
@@ -184,7 +184,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
           </div>
           <Pressable whileTap={tap} onClick={() => setWriting(true)}
             className="mt-5 w-full truncate rounded-[28px] border border-white/20 bg-black/30 px-7 py-5 text-left text-[30px]">
-            {why ? <span>{why}</span> : <span className="text-white/45">✎ 이유 (선택)</span>}
+            {why ? <span>{why}</span> : <span className="flex items-center gap-3 text-white/45"><Pencil size={30} /> 이유 (선택)</span>}
           </Pressable>
           <Pressable whileTap={tap} onClick={() => { const c = CARE_SLOTS[slot]; propose(c.label, c.range, why || '함께 쉬는 시간', ME); setWhy(''); setProposing(false); show('제안했어요'); }}
             className="mt-5 w-full rounded-full bg-[#C9B8F5] py-6 text-[36px] font-bold text-[#0E0F11]">제안하기</Pressable>
@@ -222,7 +222,7 @@ export function CareSheet({ onClose }: { onClose: () => void }) {
             <Pressable whileTap={tap} data-sfx="send" disabled={pick === null}
               onClick={() => { if (pick === null) return; join(care[pick].id, ME); setDone(pick); }}
               className="mt-auto flex items-center justify-center gap-4 rounded-full bg-[#8FC7B1] py-8 text-[46px] font-bold text-[#0E2A20] disabled:opacity-35">
-              {pick === null ? '↑ 시간을 골라요' : <><Heart size={48} fill="currentColor" /> 함께하기</>}
+              {pick === null ? <><ArrowUp size={44} /> 시간을 골라요</> : <><Heart size={48} fill="currentColor" /> 함께하기</>}
             </Pressable>
           )}
         </>

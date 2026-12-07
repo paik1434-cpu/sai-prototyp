@@ -92,7 +92,7 @@ function IntercomScreen({ unit }: { unit: string }) {
           <motion.button key={n.id} whileHover={{ scale: 1.07 }} whileTap={{ scale: 0.9 }} transition={spring} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
             className={`relative flex w-[92px] flex-col items-center gap-1 rounded-[28px] py-3 text-[16px] font-bold ${tab === n.id ? 'text-[#0E0F11]' : 'text-white/75'}`}>
             {tab === n.id && <motion.span layoutId="rail-pill" transition={spring} className="absolute inset-0 rounded-[28px] bg-white" />}
-            <motion.span key={tab === n.id ? 'on' : 'off'} className="relative" initial={false} animate={tab === n.id ? { y: [0, -7, 0], rotate: [0, -8, 6, 0], scale: [1, 1.18, 1] } : { y: 0, rotate: 0, scale: 1 }} transition={{ duration: 0.55, ease: [0.34, 1.56, 0.64, 1] }}>{n.icon}</motion.span><span className="relative">{n.label}</span>
+            <motion.span key={tab === n.id ? 'on' : 'off'} className="relative" initial={false} animate={tab === n.id ? { y: [0, -4, 0], scale: [1, 1.08, 1] } : { y: 0, scale: 1 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>{n.icon}</motion.span><span className="relative">{n.label}</span>
             {n.id === 'complaint' && badge > 0 && <span className="num absolute right-2 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-orange text-[15px] text-screen">{badge}</span>}
           </motion.button>
         ))}
