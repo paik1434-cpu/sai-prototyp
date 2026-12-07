@@ -7,7 +7,7 @@ import { play } from '../lib/sfx';
 
 const BASE = import.meta.env.BASE_URL;
 /** 걷기 영상 재생 속도 (1 = 원래 속도). 답답하지 않게 빠르게 */
-const SPEED = 1.8;
+const SPEED = 1.35;
 const SCENES = {
   kiosk: { video: `${BASE}renders/lobby_walk.mp4`, poster: `${BASE}renders/lobby_poster.jpg`, place: '7동 1층 · 엘리베이터 홀', title: '사이 키오스크' },
   intercom: { video: `${BASE}renders/home_walk.mp4`, poster: `${BASE}renders/home_poster.jpg`, place: '702호 · 현관 앞 거실', title: '우리 집 인터폰' },
@@ -22,14 +22,21 @@ export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
   const [qs] = useSearchParams();
   const [ui, setUi] = useState(qs.get('skip') === '1');
   const vid = useRef<HTMLVideoElement>(null);
-  const done = () => { if (!ui) { setUi(true); play('open'); } };
-  useEffect(() => { const id = setTimeout(done, 6000); return () => clearTimeout(id); }); // 영상이 안 열려도 넘어가요
+  const shown = useRef(ui);
+  const done = () => { if (shown.current) return; shown.current = true; setUi(true); play('open'); };
+  // 안전장치: 영상이 5초 안에 재생을 못 하면 넘어가고, 재생되면 영상 길이(배속 반영) + 1초 뒤엔 무조건 넘어가요
+  const [limit, setLimit] = useState(5000);
+  useEffect(() => { if (ui) return; const id = setTimeout(done, limit); return () => clearTimeout(id); }, [ui, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 인터폰 화면이 뜨면 다음 기기(키오스크) 걷기 영상을 미리 받아 둬요 → 넘어가자마자 재생
+  useEffect(() => { if (ui && kind === 'intercom') prefetch(SCENES.kiosk.video); }, [ui, kind]);
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-black" onClick={() => !ui && done()}>
       {/* 블렌더 영상 → 끝나면 흐린 배경 */}
       <motion.video ref={vid} src={s.video} poster={s.poster} autoPlay={!ui} muted playsInline onEnded={done} onError={done}
         onLoadedMetadata={(e) => { e.currentTarget.playbackRate = SPEED; }}
+        onPlaying={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0) setLimit(((d - e.currentTarget.currentTime) / SPEED) * 1000 + 1000); }}
         className="absolute inset-0 h-full w-full object-cover will-change-transform"
         animate={{ scale: ui ? 1.06 : 1 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
       {/* 영상 위에 어둠 막만 올려요 (움직이는 흐림 필터는 버벅임의 주범이라 빼요) */}
@@ -59,4 +66,12 @@ export default function Showcase({ kind }: { kind: 'kiosk' | 'intercom' }) {
       )}
     </div>
   );
+}
+
+/** 영상 파일을 브라우저 캐시에 미리 받아 둬요 (한 번만) */
+export function prefetch(href: string) {
+  if (document.head.querySelector(`link[data-prefetch="${href}"]`)) return;
+  const l = document.createElement('link');
+  l.rel = 'prefetch'; l.as = 'video'; l.href = href; l.dataset.prefetch = href;
+  document.head.appendChild(l);
 }

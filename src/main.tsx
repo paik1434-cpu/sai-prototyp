@@ -44,8 +44,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/app" element={<AppMobile />} />
             <Route path="/office" element={<Office />} />
             <Route path="/demo" element={<Demo />} />
-            <Route path="/show/kiosk" element={<Showcase kind="kiosk" />} />
-            <Route path="/show/intercom/:unit" element={<Showcase kind="intercom" />} />
+            <Route path="/show/kiosk" element={<Showcase key="kiosk" kind="kiosk" />} />
+            <Route path="/show/intercom/:unit" element={<Showcase key="intercom" kind="intercom" />} />
             <Route path="/webtoon" element={<Webtoon />} />
             <Route path="*" element={<Launcher />} />
           </Routes>

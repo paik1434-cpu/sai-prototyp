@@ -78,7 +78,7 @@ export function GuideLayer() {
   return (
     <>
       {/* 설명하는 동안 화면을 잠가요 (눌러도 아무 일 없음) */}
-      {tour && <div className="fixed inset-0 z-[58]" aria-hidden />}
+      {tour && rect && <div className="fixed inset-0 z-[58]" aria-hidden />}
 
       {/* 빛 테두리: 단계 사이를 미끄러지듯 이동 */}
       <AnimatePresence>

@@ -18,7 +18,7 @@ export type Step = {
 };
 export const CHAPTERS = [
   { device: '우리 집 인터폰', short: '인터폰', scope: '개인' as const, path: '/show/intercom/702', sub: '우리 집에 들린 소리를 보고, 조용히 알려요' },
-  { device: '엘리베이터 키오스크', short: '키오스크', scope: '공용' as const, path: '/kiosk', sub: '우리 동 모두가 함께 보는 화면' },
+  { device: '엘리베이터 키오스크', short: '키오스크', scope: '공용' as const, path: '/show/kiosk', sub: '우리 동 모두가 함께 보는 화면' },
 ];
 
 export const STEPS: Step[] = [

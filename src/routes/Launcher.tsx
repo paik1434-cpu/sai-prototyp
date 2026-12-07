@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, BellRing, BookOpen, Building2, Check, ChevronRight, EyeOff, Hand, Heart, House, Lock, Moon, Play, Sun, Sunrise, Users, Volume2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { SaiMark, SaiWordmark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
@@ -28,6 +28,12 @@ export default function Launcher() {
   const go = (k: number) => nav(prepareStep(k));
   // 지금 단계가 속한 이야기 카드 (카드 = 신호 · 윗집 알림 · 배려시간 · 말풍선)
   const curCard = g.on ? Math.max(0, HIGHLIGHTS.filter((h) => h <= at).length - 1) : -1;
+  // 홈이 다 뜬 뒤 한가할 때 첫 걷기 영상을 미리 받아 둬요 → 시연 시작을 누르면 바로 재생
+  useEffect(() => {
+    const go = () => { const href = `${import.meta.env.BASE_URL}renders/home_walk.mp4`; if (document.head.querySelector(`link[data-prefetch="${href}"]`)) return; const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'video'; l.href = href; l.dataset.prefetch = href; document.head.appendChild(l); };
+    const id = setTimeout(go, 1500);
+    return () => clearTimeout(id);
+  }, []);
 
   return (
     <div className="relative min-h-full overflow-hidden bg-[#07080d] text-white">

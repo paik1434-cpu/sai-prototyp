@@ -32,7 +32,7 @@ function KioskScreen() {
   const [open, setOpen] = useState<string | null>(qs.get('unit')); // 줌인이 끝나 집 화면이 열린 호수
   const [sheet, setSheet] = useState<Sheet>((qs.get('sheet') as Sheet) || null);
   // 하늘에서 날아 들어오는 첫 장면: 한 세션에 한 번 (?fly=1 이면 항상)
-  const [flyOnce] = useState(() => { try { const again = qs.get('fly') === '1'; const seen = sessionStorage.getItem('sai-fly') === '1'; sessionStorage.setItem('sai-fly', '1'); void seen; return again; } catch { return false; } });
+  const [flyOnce] = useState(() => qs.get('fly') === '1'); // 하늘 비행 영상은 ?fly=1 일 때만
   const back = () => { setOpen(null); setSel(null); };
   // 시연: 주소에 ?auto=702 를 붙이면 1.5초 뒤 저절로 그 창을 눌러 줌인 → 집 안으로 들어가요
   // 창을 누르면 멈춘 사진 줌 없이 바로 블렌더 영상(집 들어가기)이 떠요
