@@ -157,3 +157,4 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - (수정) 가이드를 '기능 설명 카드'로 변경: 단계마다 기능 이름·무엇이고 왜 있는지(desc)·해 볼 일. 설명만 하는 기능(gauge, kmap)은 '다음' 버튼. 바에 '건너뛰기'(skipStep이 결과를 대신 만들어 줌). 20단계. 시연 시작 → /show/intercom/702, /show/kiosk 로 가서 걷기 영상부터 나와요(키오스크는 걷기 → 하늘 영상 → 장 카드 → 안내).
 
 - (다시 수정) 기기별 튜토리얼 → 자유롭게 둘러보기 → 아래 [다음 · 기기]로 다음 기기. 설명 중엔 화면 잠금, 카드 [다음]/[이전], 진행 점. 속도: 카드 사라짐 → 테두리 0.75초 이동 → 쉼 → 카드 내용 순차 등장(약 1.1초). guide.ts: chapter(sessionStorage sai-guide-ch), markSeen/unsee/skipChapter/replayChapter/enterChapter. 테스트 scratchpad tour2.cjs.
+- (다시 수정) 월패드 장 삭제 → 2장(인터폰 /show/intercom/702 → 키오스크 /kiosk). 키오스크는 엘리베이터 홀 걷기 영상 없이 하늘 비행 영상만(UI가 두 번 뜨던 문제). 홈 카드 3장(신호·배려시간·말풍선).

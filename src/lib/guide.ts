@@ -5,10 +5,10 @@ import { useSai } from '../store/useSaiStore';
  * 기기별 튜토리얼 → 자유롭게 둘러보기 → [다음]으로 다음 기기.
  * 각 기기에 들어가면 먼저 기능을 하나씩 짚으며 설명하고(그동안 화면은 잠깐 잠가요),
  * 설명이 끝나면 마음대로 눌러 볼 수 있어요. 아래 바의 [다음]을 누르면 다음 기기 UI와 그 튜토리얼이 시작돼요.
- * 3장: ① 우리 집 인터폰(개인) ② 알림 받는 월패드(개인) ③ 엘리베이터 키오스크(공용)
+ * 2장: ① 우리 집 인터폰(개인) ② 엘리베이터 키오스크(공용)
  */
 export type Step = {
-  key: string; chapter: 0 | 1 | 2;
+  key: string; chapter: 0 | 1;
   /** 기능 이름 */
   title: string;
   /** 무엇이고 왜 있는지 (한두 줄) */
@@ -18,10 +18,8 @@ export type Step = {
 };
 export const CHAPTERS = [
   { device: '우리 집 인터폰', short: '인터폰', scope: '개인' as const, path: '/show/intercom/702', sub: '우리 집에 들린 소리를 보고, 조용히 알려요' },
-  { device: '알림 받는 월패드', short: '월패드', scope: '개인' as const, path: '/intercom/802', sub: '윗집에는 신호가 아이콘으로만 도착해요' },
-  { device: '엘리베이터 키오스크', short: '키오스크', scope: '공용' as const, path: '/show/kiosk', sub: '우리 동 모두가 함께 보는 화면' },
+  { device: '엘리베이터 키오스크', short: '키오스크', scope: '공용' as const, path: '/kiosk', sub: '우리 동 모두가 함께 보는 화면' },
 ];
-const sig = (s: ReturnType<typeof useSai.getState>) => s.signals.find((x) => x.to === '802');
 
 export const STEPS: Step[] = [
   // ① 우리 집 인터폰 — 702호 거실 벽
@@ -41,31 +39,28 @@ export const STEPS: Step[] = [
     desc: '이웃끼리 이름 없이 묻고 답해요. ‘같은 시간에 들으셨나요?’처럼 함께 확인할 수 있어요.' },
   { key: 'log', chapter: 0, title: '기록', target: '[data-guide="rail-log"]',
     desc: '날짜별로 소리 기록이 쌓여요. 상담이나 민원 때 근거로 쓸 수 있어요.' },
-  // ② 알림 받는 월패드 — 802호
-  { key: 'ring', chapter: 1, title: '조용한 알림', target: '[data-guide="ack"]',
-    desc: '아래층에서 보낸 쉿 신호가 종 아이콘·불빛·짧은 소리로만 도착해요. 누가 보냈는지는 보이지 않아요. 확인을 누르면 사라져요.' },
-  // ③ 엘리베이터 키오스크 — 7동 1층
-  { key: 'kmap', chapter: 2, title: '7동 소리 지도', target: '[data-guide="k-head"]',
+  // ② 엘리베이터 키오스크 — 7동 1층
+  { key: 'kmap', chapter: 1, title: '7동 소리 지도', target: '[data-guide="k-head"]',
     desc: '엘리베이터 앞 공용 화면이에요. 층마다 평균 소리만 색으로 보여 주고, 몇 호인지는 보여 주지 않아요.' },
-  { key: 'khour', chapter: 2, title: '시간대별 우리 동', target: '[data-guide="k-hours"]',
+  { key: 'khour', chapter: 1, title: '시간대별 우리 동', target: '[data-guide="k-hours"]',
     desc: '시간을 고르면 창문 색이 그 시간의 층별 소리로 바뀌어요.' },
-  { key: 'floor', chapter: 2, title: '층 열어 보기', target: 'button[aria-label="803호"]',
+  { key: 'floor', chapter: 1, title: '층 열어 보기', target: 'button[aria-label="803호"]',
     desc: '창문을 누르면 그 층이 열려요. 열린 층에서 집을 누르면 창문 안으로 들어가 볼 수 있어요.' },
-  { key: 'kfloor', chapter: 2, title: '오늘 층별', target: '[data-guide="dock-floor"]',
+  { key: 'kfloor', chapter: 1, title: '오늘 층별', target: '[data-guide="dock-floor"]',
     desc: '오늘 하루 층·시간별 소리를 표로 모아 봐요. 가장 조용했던 층과 시간도 알려 줘요.' },
-  { key: 'kpost', chapter: 2, title: '함께 묻기', target: '[data-guide="dock-post"]',
+  { key: 'kpost', chapter: 1, title: '함께 묻기', target: '[data-guide="dock-post"]',
     desc: '인터폰의 사이포스트 질문을 동 전체가 함께 봐요. 같은 일을 겪은 이웃이 있는지 알 수 있어요.' },
-  { key: 'care', chapter: 2, title: '배려시간', target: '[data-guide="dock-care"]',
+  { key: 'care', chapter: 1, title: '배려시간', target: '[data-guide="dock-care"]',
     desc: '‘시험 기간이라 밤 10시엔 조용히’처럼 이유와 함께 조용한 시간을 정하고, 이웃이 함께해요.' },
-  { key: 'bubbles', chapter: 2, title: '창문마다 말풍선', target: 'button[aria-label="703호"]',
+  { key: 'bubbles', chapter: 1, title: '창문마다 말풍선', target: 'button[aria-label="703호"]',
     desc: '배려시간에 함께하면 그 집 창문마다 말풍선이 떠서, 서로 배려하고 있다는 게 건물 전체에 보여요.' },
-  { key: 'counsel', chapter: 2, title: '상담 안내', target: '[data-guide="dock-counsel"]',
+  { key: 'counsel', chapter: 1, title: '상담 안내', target: '[data-guide="dock-counsel"]',
     desc: '대화로 풀기 어려울 때 관리사무소 → 이웃사이센터 → 분쟁조정위원회 순서로 도움받을 곳을 알려 줘요.' },
 ];
 export const stepIndex = (key: string) => STEPS.findIndex((s) => s.key === key);
 export const chSteps = (c: number) => STEPS.map((s, i) => [s, i] as const).filter(([s]) => s.chapter === c);
 /** 홈 카드 4장이 가리키는 기능 */
-export const HIGHLIGHTS = ['signal', 'ring', 'care', 'bubbles'].map(stepIndex);
+export const HIGHLIGHTS = ['signal', 'care', 'bubbles'].map(stepIndex);
 
 const KEY = 'sai-guide', SEEN = 'sai-guide-seen', CH = 'sai-guide-ch';
 const listeners = new Set<() => void>();
@@ -85,11 +80,10 @@ export function skipChapter(c: number) { ss.set(SEEN, JSON.stringify([...new Set
 /** 이 기기 설명을 처음부터 다시 */
 export function replayChapter(c: number) { const ks = chSteps(c).map(([s]) => s.key); ss.set(SEEN, JSON.stringify(seenKeys().filter((k) => !ks.includes(k)))); ping(); }
 
-/** c장으로 가요: 월패드는 울리는 신호가 있어야 보여서, 없으면 하나 만들어 둬요 */
+/** c장으로 가요 */
 export function enterChapter(c: number) {
   ss.set(CH, String(c));
-  if (c === 1) { const s = useSai.getState(), x = sig(s); if (!x || x.seen) s.sendSignal('702', '잠시 조용히 부탁해요'); }
-  try { if (c === 2) sessionStorage.removeItem('sai-fly'); } catch { /* 무시 */ } // 키오스크는 날아 들어오는 장면부터
+  try { if (c === 1) sessionStorage.removeItem('sai-fly'); } catch { /* 무시 */ } // 키오스크는 날아 들어오는 장면부터
   setGuide(true);
   return CHAPTERS[c].path;
 }

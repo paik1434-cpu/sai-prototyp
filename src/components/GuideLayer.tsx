@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, BellRing, Building2, Check, ChevronsRight, Hand, House, Lock, RotateCcw, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Check, ChevronsRight, Hand, House, Lock, RotateCcw, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CHAPTERS, STEPS, chSteps, enterChapter, markSeen, prepareStep, replayChapter, setGuide, skipChapter, unsee, useGuide, type Step } from '../lib/guide';
 
 export const GUIDE_BAR_H = 112;
 const ease = [0.22, 1, 0.36, 1] as const;
-const CH_ICON: ReactNode[] = [<House size={22} />, <BellRing size={22} />, <Building2 size={22} />];
+const CH_ICON: ReactNode[] = [<House size={22} />, <Building2 size={22} />];
 
 /**
  * 기기별 튜토리얼 레이어 (기기 화면 위에 겹쳐요).

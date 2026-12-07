@@ -71,9 +71,9 @@ export default function Launcher() {
             <Bracket icon={<Lock size={16} />} tone="#C9B8F5" title="우리 집 인터폰" sub="개인 · 우리 집만 봐요" />
             <Bracket icon={<Users size={16} />} tone="#8FC7B1" title="엘리베이터 키오스크" sub="공용 · 모두가 봐요" />
           </motion.div>
-          <ol className="mt-3 grid gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] md:items-stretch md:gap-2">
+          <ol className="mt-3 grid gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch md:gap-2">
             {HIGHLIGHTS.map((h, i) => (
-              <StepItem key={h} i={i} last={i === 3} done={g.on && g.done[h]} now={g.on ? curCard === i : i === 0} onClick={() => go(i === 0 ? 0 : h)} />
+              <StepItem key={h} i={i} last={i === HIGHLIGHTS.length - 1} done={g.on && g.done[h]} now={g.on ? curCard === i : i === 0} onClick={() => go(i === 0 ? 0 : h)} />
             ))}
           </ol>
         </section>
@@ -82,7 +82,7 @@ export default function Launcher() {
         <motion.footer {...rise(9)} className="mt-5 flex shrink-0 flex-col gap-3 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
             <span className="text-white/50">자유롭게 둘러보기</span>
-            <Link to="/show/kiosk?frame=0" data-sfx="open" className="flex items-center gap-1.5 font-bold text-white/85 hover:text-white"><Building2 size={16} />키오스크 <ChevronRight size={15} className="text-white/40" /></Link>
+            <Link to="/kiosk?frame=0" data-sfx="open" className="flex items-center gap-1.5 font-bold text-white/85 hover:text-white"><Building2 size={16} />키오스크 <ChevronRight size={15} className="text-white/40" /></Link>
             <Link to="/show/intercom/702?frame=0" data-sfx="open" className="flex items-center gap-1.5 font-bold text-white/85 hover:text-white"><House size={16} />인터폰 <ChevronRight size={15} className="text-white/40" /></Link>
           </div>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-white/60">
@@ -108,7 +108,6 @@ function Bracket({ icon, tone, title, sub }: { icon: ReactNode; tone: string; ti
 
 const ACTION: [ReactNode, string][] = [
   [<BellRing size={17} />, '인터폰 · 쉿 신호'],
-  [<Check size={17} strokeWidth={3} />, '월패드 · 조용한 알림'],
   [<Heart size={17} />, '키오스크 · 배려시간'],
   [<Hand size={17} />, '키오스크 · 창문 말풍선'],
 ];
@@ -120,7 +119,7 @@ function StepItem({ i, last, done, now, onClick }: { i: number; last: boolean; d
       <motion.li {...rise(5 + i * 0.6)} className="min-h-0">
         <button onClick={onClick} data-sfx="open" aria-label={`${i + 1}단계 ${s.title}부터 보기`}
           className={`group relative flex h-full w-full flex-col overflow-hidden rounded-[26px] border text-left transition duration-300 hover:-translate-y-1 active:scale-[0.98] ${now ? 'border-[#C9B8F5]/70 bg-[#151726]' : 'border-white/12 bg-[#0f1119] hover:border-white/25'}`}>
-          <div className="relative h-[150px] shrink-0 overflow-hidden md:h-[clamp(140px,27vh,300px)]"><Scene i={i} live={now} /></div>
+          <div className="relative h-[150px] shrink-0 overflow-hidden md:h-[clamp(140px,27vh,300px)]"><Scene i={[0, 2, 3][i]} live={now} /></div>
           <div className="flex items-start gap-3 p-4">
             <span className={`num flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[16px] font-bold ${done ? 'bg-[#8FC7B1] text-[#07080d]' : now ? 'bg-[#C9B8F5] text-[#0E0F11]' : 'bg-white/10 text-white/70'}`}>
               {done ? <Check size={17} strokeWidth={3} /> : i + 1}
