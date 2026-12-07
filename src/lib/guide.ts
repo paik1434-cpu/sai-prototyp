@@ -112,3 +112,11 @@ export function prepareStep(k: number) {
 
 /** 이전 설명으로 */
 export function unsee(key: string) { ss.set(SEEN, JSON.stringify(seenKeys().filter((k) => k !== key))); ping(); }
+
+/** 설명 없이 보기: 처음부터 시작하되 모든 설명을 본 것으로 두고, 기기만 차례로 자유롭게 둘러봐요 */
+export function startFree() {
+  const path = prepareStep(0);
+  ss.set(SEEN, JSON.stringify(STEPS.map((x) => x.key)));
+  ping();
+  return path;
+}

@@ -6,7 +6,7 @@ import { SaiMark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
 import { LIVING_SRC } from '../components/GlassIntercomHome';
-import { CHAPTERS, HIGHLIGHTS, STEPS, chSteps, prepareStep, useGuide } from '../lib/guide';
+import { CHAPTERS, HIGHLIGHTS, STEPS, chSteps, prepareStep, startFree, useGuide } from '../lib/guide';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const rise = (i: number) => ({
@@ -58,11 +58,17 @@ export default function Launcher() {
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E0F11] text-[#C9B8F5]"><Play size={20} fill="currentColor" /></span>
               {started ? `${CHAPTERS[g.chapter].short} 이어서 보기` : '시연 시작'}
             </button>
+            {!started && (
+              <button onClick={() => nav(startFree())} data-sfx="open"
+                className="flex items-center gap-2.5 rounded-full border border-white/25 py-4 pl-5 pr-7 text-[19px] font-bold text-white transition hover:border-white/45 hover:bg-white/10 active:scale-[0.97]">
+                <Hand size={20} /> 설명 없이 보기
+              </button>
+            )}
             {started && (
               <button onClick={() => go(0)} className="rounded-full px-5 py-4 text-[17px] font-bold text-white/70 transition hover:bg-white/10 hover:text-white">처음부터</button>
             )}
           </motion.div>
-          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 기기마다 설명 → 자유롭게 둘러보기</motion.p>
+          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 인터폰 → 키오스크</motion.p>
         </header>
 
         {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}
