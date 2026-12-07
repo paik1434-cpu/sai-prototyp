@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BellRing, Check, House, Lock, MessagesSquare, Moon, RotateCcw, Users, X } from 'lucide-react';
+import { ArrowRight, BellRing, Building2, Check, House, Lock, RotateCcw, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { STEPS, prepareStep, setGuide, useGuide } from '../lib/guide';
+import { CHAPTERS, STEPS, markClicked, prepareStep, setGuide, stepPath, useGuide } from '../lib/guide';
 
 export const GUIDE_BAR_H = 112;
 const ease = [0.22, 1, 0.36, 1] as const;
-const STEP_ICON: ReactNode[] = [<BellRing size={22} />, <House size={22} />, <Moon size={22} />, <MessagesSquare size={22} />];
+const CH_ICON: ReactNode[] = [<House size={22} />, <BellRing size={22} />, <Building2 size={22} />];
+const CH_SUB = ['우리 집에 들린 소리 · 신호 · 민원', '아이콘만 뜨는 조용한 알림', '층 열기 · 함께 묻기 · 배려시간'];
+const chSteps = (c: number) => STEPS.map((s, i) => [s, i] as const).filter(([s]) => s.chapter === c);
 
 /**
  * 시연 가이드 레이어 (기기 화면 위에 겹쳐요).
@@ -19,26 +21,39 @@ export function GuideLayer() {
   const nav = useNavigate();
   const loc = useLocation();
   const step = g.cur >= 0 ? STEPS[g.cur] : null;
-  const here = !!step && loc.pathname === step.path;
+  const ch = step ? CHAPTERS[step.chapter] : null;
+  const here = !!step && loc.pathname === stepPath(g.cur);
+
+  // 지금 단계의 버튼을 누르면 그 단계 끝 (상태로 판단하는 단계는 제외)
+  useEffect(() => {
+    if (!g.on || !step || step.doneIf) return;
+    const sel = step.doneOn ?? step.targets.map((t) => t[0]).join(',');
+    const on = (e: Event) => { const t = e.target as Element | null; if (t?.closest?.(sel)) markClicked(step.key); };
+    document.addEventListener('click', on, true);
+    return () => document.removeEventListener('click', on, true);
+  }, [g.on, step]);
 
   // 다른 기기로 넘어가야 하면 잠깐 보여 주고 자동 이동
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     if (!g.on || !step || here) { setLeaving(false); return; }
     setLeaving(true);
-    const id = setTimeout(() => nav(step.path), 1800);
+    const id = setTimeout(() => nav(stepPath(g.cur)), 1800);
     return () => clearTimeout(id);
   }, [g.on, g.cur, here]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 장 카드: 기기가 바뀌는 단계(1·2·3)에 처음 들어올 때만
+  // 장 카드: 기기(장)가 바뀌어 처음 들어올 때만
   const [chapter, setChapter] = useState<number | null>(null);
   const shown = useRef<number>(-1);
   useEffect(() => {
-    if (!g.on || !here || g.cur < 0 || g.cur > 2 || shown.current === g.cur) return;
-    shown.current = g.cur; setChapter(g.cur);
-    const id = setTimeout(() => setChapter(null), 2200);
-    return () => clearTimeout(id);
-  }, [g.on, here, g.cur]);
+    if (!g.on || !here || !step || shown.current === step.chapter) return;
+    shown.current = step.chapter;
+    let hide = 0;
+    // 날아 들어오는 영상이 끝난 뒤에 장 카드를 보여 줘요
+    const show = () => { if (document.documentElement.dataset.intro === '1') { wait = window.setTimeout(show, 300); return; } setChapter(step.chapter); hide = window.setTimeout(() => setChapter(null), 2200); };
+    let wait = window.setTimeout(show, 50);
+    return () => { clearTimeout(wait); clearTimeout(hide); };
+  }, [g.on, here, step]);
 
   // 누를 곳 찾기 (가볍게 0.25초마다)
   const [spot, setSpot] = useState<{ r: DOMRect; label: string } | null>(null);
@@ -68,7 +83,7 @@ export function GuideLayer() {
       {/* 누를 곳 */}
       {spot && chapter === null && (
           <motion.div key={`${g.cur}-${spot.label}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, ease }}
-            className="pointer-events-none fixed z-[60]"
+            data-guide-spot className="pointer-events-none fixed z-[60]"
             style={{ left: spot.r.x - 10, top: spot.r.y - 10, width: spot.r.width + 20, height: spot.r.height + 20 }}>
             <span className="absolute inset-0 rounded-[28px] border-[3px] border-[#C9B8F5]" style={{ outline: '200vmax solid rgb(4 5 9 / 0.5)' }} />
             <span className="g-pulse absolute inset-0 rounded-[28px] border-[3px] border-[#C9B8F5]" />
@@ -83,14 +98,14 @@ export function GuideLayer() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}
             className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#05060a]/88 text-white">
             <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease, delay: 0.1 }}
-              className="num text-[18px] font-bold tracking-[0.2em] text-white/50">STEP {chapter + 1} / 4</motion.span>
+              className="num text-[18px] font-bold tracking-[0.2em] text-white/50">CHAPTER {chapter + 1} / 3</motion.span>
             <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.6, ease, delay: 0.15 }}
-              className="mt-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#C9B8F5] text-[#0E0F11] [&>svg]:h-11 [&>svg]:w-11">{STEP_ICON[chapter]}</motion.span>
+              className="mt-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#C9B8F5] text-[#0E0F11] [&>svg]:h-11 [&>svg]:w-11">{CH_ICON[chapter]}</motion.span>
             <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease, delay: 0.22 }}
-              className="mt-6 text-[44px] font-bold leading-tight">{STEPS[chapter].title}</motion.span>
+              className="mt-6 text-[44px] font-bold leading-tight">{CHAPTERS[chapter].device}</motion.span>
             <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease, delay: 0.3 }}
               className="mt-4 flex items-center gap-2 text-[20px] font-bold text-white/75">
-              <Scope s={STEPS[chapter].scope} /> {STEPS[chapter].device}
+              <Scope s={CHAPTERS[chapter].scope} /> {CH_SUB[chapter]} <span className="num text-white/45">· {chSteps(chapter).length}단계</span>
             </motion.span>
             <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.1, ease: 'linear' }}
               className="mt-10 h-[3px] w-40 origin-left rounded-full bg-white/40" />
@@ -102,17 +117,18 @@ export function GuideLayer() {
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease }}
         className="fixed inset-x-0 bottom-4 z-[65] flex justify-center px-4">
         <div className="flex w-full max-w-[1040px] items-center gap-5 rounded-[28px] border border-white/15 bg-[#11131c] px-5 py-3.5 text-white">
-          <ol className="hidden shrink-0 items-center gap-1.5 md:flex" aria-label="시연 단계">
-            {STEPS.map((s, i) => {
-              const ok = g.done[s.key]; const now = i === g.cur;
+          <ol className="hidden shrink-0 items-center gap-2 md:flex" aria-label="시연 장">
+            {CHAPTERS.map((c, ci) => {
+              const list = chSteps(ci), n = list.filter(([, i]) => g.done[i]).length, ok = n === list.length, now = step?.chapter === ci;
               return (
-                <li key={s.key} className="flex items-center gap-1.5">
-                  <span aria-current={now ? 'step' : undefined}
-                    className={`num relative flex h-9 w-9 items-center justify-center rounded-full text-[15px] font-bold transition-colors duration-500 ${ok ? 'bg-[#8FC7B1] text-[#07080d]' : now ? 'bg-[#C9B8F5] text-[#0E0F11]' : 'bg-white/10 text-white/55'}`}>
-                    {ok ? <Check size={17} strokeWidth={3} /> : i + 1}
+                <li key={c.device} className="flex items-center gap-2" aria-current={now ? 'step' : undefined}>
+                  <span className={`num relative flex h-9 w-9 items-center justify-center rounded-full text-[15px] font-bold transition-colors duration-500 ${ok ? 'bg-[#8FC7B1] text-[#07080d]' : now ? 'bg-[#C9B8F5] text-[#0E0F11]' : 'bg-white/10 text-white/55'}`}>
+                    {ok ? <Check size={17} strokeWidth={3} /> : ci + 1}
                     {now && <span className="g-pulse absolute inset-0 rounded-full border-2 border-[#C9B8F5]" />}
                   </span>
-                  {i < 3 && <span className={`h-[2px] w-5 rounded-full transition-colors duration-500 ${ok ? 'bg-[#8FC7B1]' : 'bg-white/15'}`} />}
+                  <span className="h-1.5 w-12 overflow-hidden rounded-full bg-white/12">
+                    <span className="block h-full rounded-full bg-[#8FC7B1] transition-[width] duration-500" style={{ width: `${(n / list.length) * 100}%` }} />
+                  </span>
                 </li>
               );
             })}
@@ -122,17 +138,17 @@ export function GuideLayer() {
               <motion.div key={`${g.cur}-${here}-${spot?.label ?? ''}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35, ease }}>
                 {g.all ? (
                   <>
-                    <p className="flex items-center gap-2 text-[15px] font-bold text-[#8FC7B1]"><Check size={16} strokeWidth={3} /> 4단계 모두 봤어요</p>
-                    <p className="truncate text-[22px] font-bold">신호 한 번이 건물 전체의 배려시간이 됐어요</p>
+                    <p className="flex items-center gap-2 text-[15px] font-bold text-[#8FC7B1]"><Check size={16} strokeWidth={3} /> 3장 모두 봤어요</p>
+                    <p className="truncate text-[22px] font-bold">기능 {STEPS.length}가지를 모두 눌러 봤어요</p>
                   </>
                 ) : step && !here ? (
                   <>
                     <p className="flex items-center gap-2 text-[15px] font-bold text-white/60"><Check size={16} strokeWidth={3} className="text-[#8FC7B1]" /> 잘했어요 · 다음 기기로 넘어가요</p>
-                    <p className="flex items-center gap-2 truncate text-[22px] font-bold"><Scope s={step.scope} />{step.device}</p>
+                    <p className="flex items-center gap-2 truncate text-[22px] font-bold"><Scope s={ch!.scope} />{ch!.device}</p>
                   </>
                 ) : step ? (
                   <>
-                    <p className="flex items-center gap-2 text-[15px] font-bold text-white/60"><Scope s={step.scope} />{step.device} <span className="num text-white/40">· {g.cur + 1}/4</span></p>
+                    <p className="flex items-center gap-2 text-[15px] font-bold text-white/60"><Scope s={ch!.scope} />{ch!.device} <span className="num text-white/40">· {chSteps(step.chapter).findIndex(([, i]) => i === g.cur) + 1}/{chSteps(step.chapter).length}</span></p>
                     <p className="truncate text-[22px] font-bold">{step.title} <span className="text-[#C9B8F5]">— {spot?.label ?? step.hint}</span></p>
                   </>
                 ) : null}
@@ -146,7 +162,7 @@ export function GuideLayer() {
                 <Btn primary onClick={() => { setGuide(false); nav('/'); }} icon={<House size={18} />}>홈으로</Btn>
               </>
             ) : step && !here ? (
-              <button onClick={() => nav(step.path)} className="relative flex items-center gap-2 overflow-hidden rounded-full bg-[#C9B8F5] px-6 py-3 text-[17px] font-bold text-[#0E0F11]">
+              <button onClick={() => nav(stepPath(g.cur))} className="relative flex items-center gap-2 overflow-hidden rounded-full bg-[#C9B8F5] px-6 py-3 text-[17px] font-bold text-[#0E0F11]">
                 {leaving && <motion.span key={g.cur} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.8, ease: 'linear' }} className="absolute inset-0 origin-left bg-white/45" />}
                 <span className="relative flex items-center gap-2">이동 <ArrowRight size={18} /></span>
               </button>

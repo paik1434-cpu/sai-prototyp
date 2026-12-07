@@ -11,6 +11,8 @@ const ASPECT = 1400 / 2200;
 const P = facade as unknown as Record<string, [number, number]>;
 export const FACADE_SRC = `${import.meta.env.BASE_URL}renders/facade_night.webp`;
 /** 블렌더로 렌더한 ‘한 층’ 모형 (집 4채를 나란히 · 위에서 비스듬히) */
+/** 하늘에서 건물 정면까지 날아 들어오는 블렌더 영상 (마지막 장면 = FACADE_SRC 구도) */
+export const FLY_SRC = `${import.meta.env.BASE_URL}renders/fly_in.mp4`;
 export const SLAB_SRC = `${import.meta.env.BASE_URL}renders/floor_slab.webp`;
 const SLAB_ASPECT = 2400 / 900;
 const QUAD = (slab as { quad: Record<string, number[][]> }).quad;
@@ -22,7 +24,7 @@ const SLAB_CROP = [0.2, 0.78] as const;
  * 블렌더로 렌더한 아파트 정면. 호수를 누르면 카메라가 그 창으로 줌인해요.
  * selected 가 정해지면 확대가 진행되고, 끝나면 onOpen(unit)이 불려요.
  */
-export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true, instant = false, bubbles, floors: floorMode = false }: {
+export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interactive = () => true, zoom = 7, fit, labels = true, instant = false, bubbles, floors: floorMode = false, intro = false }: {
   hourIdx: number; selected: string | null; onSelect: (u: string | null) => void; onOpen: (u: string) => void;
   mine?: string; interactive?: (u: string) => boolean; zoom?: number;
   /** 줌인 없이 바로 열기(키오스크: 누르면 곧장 블렌더 영상). onOpen 은 부르지 않아요 — 부모가 직접 열어요 */
@@ -35,7 +37,16 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
   bubbles?: { units: string[]; label: string };
   /** 층 열기 연출(키오스크): 창을 누르면 그 층 위가 들려 올라가고 한 층 모형이 펼쳐져요. 모형에서 집을 누르면 onSelect */
   floors?: boolean;
+  /** 처음 들어올 때 하늘에서 날아 들어오는 영상 */
+  intro?: boolean;
 }) {
+  const [flying, setFlying] = useState(intro);
+  useEffect(() => {
+    if (!flying) { delete document.documentElement.dataset.intro; return; }
+    document.documentElement.dataset.intro = '1';
+    const safety = setTimeout(() => setFlying(false), 6000); // 영상이 못 뜨면 그냥 넘어가요
+    return () => clearTimeout(safety);
+  }, [flying]);
   const box = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState({ w: 1000, h: 1500 });
   useLayoutEffect(() => {
@@ -107,6 +118,16 @@ export function FacadeStage({ hourIdx, selected, onOpen, onSelect, mine, interac
               animate={{ y: ob ? lift : 0, opacity: ob ? 0.4 : 0 }} transition={{ duration: 0.85, ease, opacity: { duration: ob ? 0.01 : 0.2, delay: ob ? 0 : 0.7 } }} />
           </>
         )}
+        {/* 첫 진입: 하늘에서 날아 들어와 이 사진과 똑같은 구도에서 멈춰요 → 서서히 사라지며 사진으로 이어져요 */}
+        <AnimatePresence>
+          {flying && (
+            <motion.div key="fly" className="absolute inset-0 z-30 cursor-pointer overflow-hidden" style={{ borderRadius: fit ? 36 : 0 }}
+              initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease }} onClick={() => setFlying(false)}>
+              <video src={FLY_SRC} autoPlay muted playsInline preload="auto" onEnded={() => setFlying(false)} onError={() => setFlying(false)}
+                className="h-full w-full object-cover" aria-label="하늘에서 7동으로 날아 들어가는 장면" />
+            </motion.div>
+          )}
+        </AnimatePresence>
         {/* 층에 손을 올리면 그 층 전체가 빛나요 */}
         <AnimatePresence>
           {hoverFloor && !ob && !selected && (() => { const b = band(hoverFloor); const db = FLOOR_DB[hoverFloor]?.[hourIdx] ?? 31; return (

@@ -147,3 +147,9 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - 키오스크 건물: 창에 손을 올리면 그 층 전체가 빛나고 '8층 52dB' 표시. 창을 누르면 위층은 들려 올라가고 아래층은 내려가며 그 층 모형(4채)이 펼쳐짐 → 위층/아래층 dB 표시 → 집을 누르면 기존 창문 진입 영상.
 - 모형 렌더: blender/floor_slab.py (scenes_home.blend 'Scene'의 집 한 채를 4채로 복제, 직교 카메라, CPU Cycles 40spp 2400x900) → public/renders/floor_slab.webp, 좌표 src/data/floor_slab.json.
 - 주의: Scene 카메라에 애니메이션이 있어서 지워야 함, GPU는 메모리 부족 → CPU 렌더.
+
+### 5-9. 전체 기능 투어 + 하늘에서 날아 들어오기 (2026-12-07 밤)
+- 시연 가이드를 3장 18단계로 확장(lib/guide.ts STEPS): ①아랫집 인터폰 8(방·시간·우리 동·우리 집·신호·민원·사이포스트·기록) ②윗집 월패드 1 ③키오스크 9(시간·층 열기·집 진입·돌아오기·오늘 층별·사이포스트·상담·배려시간·말풍선).
+- 단계 완료: doneIf(공유 상태) 또는 그 버튼 클릭(GuideLayer가 document click 캡처 → markClicked). 홈 카드 4장은 HIGHLIGHTS(신호·윗집·배려시간·말풍선).
+- 키오스크 첫 진입(세션 1회, ?fly=1 강제, 시연 시작 시 초기화): public/renders/fly_in.mp4 를 건물 사진과 같은 자리에 재생 → 끝나면 사진으로 이어짐. 재생 중 html[data-intro] 로 키오스크 UI 숨김, 장 카드는 영상 뒤에.
+- 영상 렌더: blender/fly_in.py (scenes_cy.blend Facade 씬, 땅·하늘 확장 + 이웃 건물 실루엣, 카메라 72프레임, GPU OptiX 24spp 64%) → encode.py 24fps.

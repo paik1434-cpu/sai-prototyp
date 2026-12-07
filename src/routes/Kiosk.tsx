@@ -32,6 +32,8 @@ function KioskScreen() {
   const [sel, setSel] = useState<string | null>(qs.get('unit'));
   const [open, setOpen] = useState<string | null>(qs.get('unit')); // 줌인이 끝나 집 화면이 열린 호수
   const [sheet, setSheet] = useState<Sheet>((qs.get('sheet') as Sheet) || null);
+  // 하늘에서 날아 들어오는 첫 장면: 한 세션에 한 번 (?fly=1 이면 항상)
+  const [flyOnce] = useState(() => { try { const again = qs.get('fly') === '1'; const seen = sessionStorage.getItem('sai-fly') === '1'; sessionStorage.setItem('sai-fly', '1'); return again || (!seen && !qs.get('sheet') && !qs.get('auto')); } catch { return false; } });
   const back = () => { setOpen(null); setSel(null); };
   // 시연: 주소에 ?auto=702 를 붙이면 1.5초 뒤 저절로 그 창을 눌러 줌인 → 집 안으로 들어가요
   // 창을 누르면 멈춘 사진 줌 없이 바로 블렌더 영상(집 들어가기)이 떠요
@@ -45,11 +47,11 @@ function KioskScreen() {
   useEffect(() => { if (joined && !sheet) { const ids = bubbleUnits.map((_, i) => setTimeout(() => play('pop'), 300 + i * 120)); if (guideOn()) ids.push(setTimeout(markBubblesSeen, 2600)); return () => ids.forEach(clearTimeout); } }, [!!joined, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stage-dark relative h-full w-full overflow-hidden text-white">
-      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant floors bubbles={joined && !sheet ? { units: bubbleUnits, label: joined.label } : undefined} />
+      <FacadeStage hourIdx={hourIdx} selected={sel} onSelect={enter} onOpen={setOpen} fit={[0.15, 0.795]} zoom={12} instant floors intro={flyOnce} bubbles={joined && !sheet ? { units: bubbleUnits, label: joined.label } : undefined} />
       {/* 영상을 미리 받아 두어 누르는 즉시 재생돼요 */}
       {!open && <video src={WINDOW_VIDEO} preload="auto" muted playsInline aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />}
       {/* 상단 바 */}
-      <header className={`glass-ink absolute left-10 ${open || sel ? "pointer-events-none opacity-0 -translate-y-6" : ""} transition-all duration-500 right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
+      <header className={`kiosk-chrome glass-ink absolute left-10 ${open || sel ? "pointer-events-none opacity-0 -translate-y-6" : ""} transition-all duration-500 right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
         <div className="flex items-center gap-5">
           <SaiMark size={84} />
           <div>
@@ -68,10 +70,10 @@ function KioskScreen() {
       {/* 앞면 안내 + 시간 선택 */}
       <AnimatePresence>
         {!sel && (
-          <motion.div key="front" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-x-10 bottom-[225px] flex flex-col items-center gap-5">
+          <motion.div key="front" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="kiosk-chrome absolute inset-x-10 bottom-[225px] flex flex-col items-center gap-5">
             <div className="glass-ink flex gap-3 rounded-full border border-white/15 p-2.5" role="radiogroup" aria-label="시간">
               {FLOOR_HOURS.map((h, i) => (
-                <motion.button key={h} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)} whileTap={{ scale: 0.9 }}
+                <motion.button key={h} data-guide={`k-hour-${i}`} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)} whileTap={{ scale: 0.9 }}
                   className={`num relative rounded-full px-8 py-3 text-[28px] font-bold ${i === hourIdx ? 'text-screen' : 'text-white/60'}`}>
                   {i === hourIdx && <motion.span layoutId="k-hour" transition={{ type: 'spring', stiffness: 320, damping: 28 }} className="absolute inset-0 rounded-full bg-white" />}
                   <span className="relative">{h}시</span>
@@ -88,7 +90,7 @@ function KioskScreen() {
       </AnimatePresence>
 
       {/* 하단 독 */}
-      <div className="absolute inset-x-0 bottom-12 z-20 flex justify-center">
+      <div className="kiosk-chrome absolute inset-x-0 bottom-12 z-20 flex justify-center">
         <GlassDock items={[
           { id: 'home', label: '우리 동', icon: <D n="map" />, active: !open, onClick: back },
           { id: 'floor', label: '오늘 층별', icon: <D n="status" />, onClick: () => setSheet('floor') },

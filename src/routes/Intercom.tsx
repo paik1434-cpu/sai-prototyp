@@ -89,7 +89,7 @@ function IntercomScreen({ unit }: { unit: string }) {
       <motion.nav {...rise(-2)} aria-label="인터폰 메뉴" className="glass absolute bottom-6 left-6 top-6 z-10 flex w-[112px] flex-col items-center gap-2 rounded-[44px] border border-white/20 py-5">
         <span className="mb-3"><SaiMark size={60} /></span>
         {NAV.map((n) => (
-          <motion.button key={n.id} whileHover={{ scale: 1.07 }} whileTap={{ scale: 0.9 }} transition={spring} onClick={() => setTab(n.id)} aria-current={tab === n.id ? 'page' : undefined}
+          <motion.button key={n.id} whileHover={{ scale: 1.07 }} whileTap={{ scale: 0.9 }} transition={spring} onClick={() => setTab(n.id)} data-guide={`rail-${n.id}`} aria-current={tab === n.id ? 'page' : undefined}
             className={`relative flex w-[92px] flex-col items-center gap-1 rounded-[28px] py-3 text-[16px] font-bold ${tab === n.id ? 'text-[#0E0F11]' : 'text-white/75'}`}>
             {tab === n.id && <motion.span layoutId="rail-pill" transition={spring} className="absolute inset-0 rounded-[28px] bg-white" />}
             <motion.span key={tab === n.id ? 'on' : 'off'} className="relative" initial={false} animate={tab === n.id ? { y: [0, -4, 0], scale: [1, 1.08, 1] } : { y: 0, scale: 1 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>{n.icon}</motion.span><span className="relative">{n.label}</span>
@@ -106,7 +106,7 @@ function IntercomScreen({ unit }: { unit: string }) {
             {ROOMS.map((r) => {
               const v = data[r][hourIdx];
               return (
-                <motion.button key={r} whileTap={{ scale: 0.94 }} role="tab" aria-selected={room === r} onClick={() => setRoom(r)}
+                <motion.button key={r} data-guide={`room-${r}`} whileTap={{ scale: 0.94 }} role="tab" aria-selected={room === r} onClick={() => setRoom(r)}
                   className={`relative flex items-center gap-2 rounded-full px-5 py-2.5 text-[21px] font-bold ${room === r ? 'text-[#0E0F11]' : 'text-white/80'}`}>
                   {room === r && <motion.span layoutId="room-pill" transition={spring} className="absolute inset-0 rounded-full bg-white" />}
                   <span className="relative">{ROOM_LABEL[r]}</span><span className="num relative text-[18px]" style={{ color: dbColor(v) }}>{v}</span>

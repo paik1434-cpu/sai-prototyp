@@ -6,7 +6,7 @@ import { SaiMark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
 import { LIVING_SRC } from '../components/GlassIntercomHome';
-import { STEPS, prepareStep, useGuide } from '../lib/guide';
+import { CHAPTERS, HIGHLIGHTS, STEPS, prepareStep, stepPath, useGuide } from '../lib/guide';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const rise = (i: number) => ({
@@ -25,6 +25,8 @@ export default function Launcher() {
   const g = useGuide();
   const started = g.on && g.cur > 0;
   const go = (k: number) => nav(prepareStep(k));
+  // 지금 단계가 속한 이야기 카드 (카드 = 신호 · 윗집 알림 · 배려시간 · 말풍선)
+  const curCard = g.on && g.cur >= 0 ? HIGHLIGHTS.filter((h) => h <= g.cur).length - 1 : -1;
 
   return (
     <div className="relative min-h-full overflow-hidden bg-[#07080d] text-white">
@@ -46,20 +48,20 @@ export default function Launcher() {
             마주치지 않아도, <span className="text-[#C9B8F5] max-md:block">전해지고 보이게.</span>
           </motion.h1>
           <motion.p {...rise(2)} className="mt-3 text-[17px] text-white/70 md:text-[18px]">
-            쿵 소리가 난 밤, 얼굴 붉히지 않고 마음이 전해지는 4단계예요.
+            쿵 소리가 난 밤, 얼굴 붉히지 않고 마음이 전해지는 이야기예요.
           </motion.p>
           <motion.div {...rise(3)} className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button onClick={() => (started ? nav(STEPS[g.cur].path) : go(0))} data-sfx="open"
+            <button onClick={() => (started ? nav(stepPath(g.cur)) : go(0))} data-sfx="open"
               className="group relative flex items-center gap-3 rounded-full bg-[#C9B8F5] py-4 pl-4 pr-8 text-[21px] font-bold text-[#0E0F11] transition hover:bg-[#D6C8FA] active:scale-[0.97]">
               <span className="g-pulse absolute inset-0 rounded-full border-2 border-[#C9B8F5]" />
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E0F11] text-[#C9B8F5]"><Play size={20} fill="currentColor" /></span>
-              {started ? `${g.cur + 1}단계 이어서 보기` : '시연 시작'}
+              {started ? `${g.cur + 1}/${STEPS.length} 이어서 보기` : '시연 시작'}
             </button>
             {started && (
               <button onClick={() => go(0)} className="rounded-full px-5 py-4 text-[17px] font-bold text-white/70 transition hover:bg-white/10 hover:text-white">처음부터</button>
             )}
           </motion.div>
-          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">4단계 · 약 1분 · 기기 2대</motion.p>
+          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 약 3분 · 빛나는 곳만 누르면 돼요</motion.p>
         </header>
 
         {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}
@@ -69,8 +71,8 @@ export default function Launcher() {
             <Bracket icon={<Users size={16} />} tone="#8FC7B1" title="엘리베이터 키오스크" sub="공용 · 모두가 봐요" />
           </motion.div>
           <ol className="mt-3 grid gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] md:items-stretch md:gap-2">
-            {STEPS.map((s, i) => (
-              <StepItem key={s.key} i={i} last={i === 3} done={g.on && g.done[s.key]} now={g.on ? g.cur === i : i === 0} onClick={() => go(i)} />
+            {HIGHLIGHTS.map((h, i) => (
+              <StepItem key={h} i={i} last={i === 3} done={g.on && g.done[h]} now={g.on ? curCard === i : i === 0} onClick={() => go(i === 0 ? 0 : h)} />
             ))}
           </ol>
         </section>
@@ -111,7 +113,7 @@ const ACTION: [ReactNode, string][] = [
 ];
 
 function StepItem({ i, last, done, now, onClick }: { i: number; last: boolean; done: boolean; now: boolean; onClick: () => void }) {
-  const s = STEPS[i];
+  const s = STEPS[HIGHLIGHTS[i]];
   return (
     <>
       <motion.li {...rise(5 + i * 0.6)} className="min-h-0">

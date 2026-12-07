@@ -82,7 +82,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
           )}
           <div className="glass relative flex rounded-full border border-white/20 p-1 text-[18px] font-bold" role="tablist">
             {([['building', '우리 동'], ['home', '우리 집']] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={scene === k} onClick={() => setScene(k)} className={`relative rounded-full px-5 py-2 ${scene === k ? 'text-[#0E0F11]' : 'text-white/70'}`}>
+              <button key={k} data-guide={`scene-${k}`} role="tab" aria-selected={scene === k} onClick={() => setScene(k)} className={`relative rounded-full px-5 py-2 ${scene === k ? 'text-[#0E0F11]' : 'text-white/70'}`}>
                 {scene === k && <motion.span layoutId="scene-pill" transition={spring} className="absolute inset-0 rounded-full bg-white" />}
                 <span className="relative">{l}</span>
               </button>
@@ -112,7 +112,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
           <div className="relative mt-1 flex h-[118px] items-end gap-3" role="radiogroup" aria-label="시간대">
             <span className="absolute left-0 right-0 border-t-2 border-dashed border-white/25" style={{ bottom: ((THRESHOLD - 28) / 35) * BAR }} />
             {hours.map((v, i) => (
-              <button key={i} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)} className="relative flex h-full flex-1 flex-col items-center justify-end gap-0.5 active:scale-95">
+              <button key={i} data-guide={`ic-hour-${i}`} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)} className="relative flex h-full flex-1 flex-col items-center justify-end gap-0.5 active:scale-95">
                 <span className="num text-[17px] font-bold" style={{ color: dbColor(v) }}>{v}</span>
                 <motion.span initial={{ height: 0 }} animate={{ height: Math.max(8, ((v - 28) / 35) * BAR) }} transition={{ ...spring, delay: 0.4 + i * 0.05 }}
                   className="w-full rounded-[10px]" style={{ background: `linear-gradient(180deg, ${dbColor(v)}, ${dbColor(v)}77)`, opacity: i === hourIdx ? 1 : 0.45 }} />
@@ -281,7 +281,7 @@ function BuildingCompare({ unit, hourIdx, onHome }: { unit: string; hourIdx: num
       })}
       <div className="mt-auto flex items-center justify-between gap-3 rounded-[24px] bg-white/[0.06] px-5 py-3">
         <p className="text-[18px] text-white/70">7동 평균 <b className="num text-white">{b}dB</b> · 층 평균만 보여요</p>
-        <button onClick={onHome} className="whitespace-nowrap rounded-full bg-white px-5 py-2 text-[18px] font-bold text-[#0E0F11]">우리 집 보기</button>
+        <button onClick={onHome} data-guide="scene-home" className="whitespace-nowrap rounded-full bg-white px-5 py-2 text-[18px] font-bold text-[#0E0F11]">우리 집 보기</button>
       </div>
     </div>
   );

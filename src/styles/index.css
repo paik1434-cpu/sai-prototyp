@@ -244,3 +244,7 @@ html .g-pop, html.flat .g-pop { animation: g-pop 4s cubic-bezier(.22,1,.36,1) in
 html .g-tap, html.flat .g-tap { animation: g-tap 1.6s cubic-bezier(.22,1,.36,1) infinite !important; animation-delay: var(--d, 0s) !important; }
 html .g-ring, html.flat .g-ring { animation: g-ring 2.2s cubic-bezier(.22,1,.36,1) infinite !important; animation-delay: var(--d, 0s) !important; }
 @media (prefers-reduced-motion: reduce) { html .g-pulse, html .g-bob, html .g-pop, html .g-tap, html .g-ring { animation: none !important; } .g-pop { opacity: 1; } }
+
+/* 날아 들어오는 첫 장면 동안 키오스크 화면 요소를 잠시 숨겨요 */
+.kiosk-chrome { transition: opacity .6s cubic-bezier(.22,1,.36,1); }
+html[data-intro="1"] .kiosk-chrome { opacity: 0 !important; pointer-events: none; }
