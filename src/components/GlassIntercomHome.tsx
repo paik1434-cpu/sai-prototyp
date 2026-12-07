@@ -109,7 +109,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
         {/* 시간대별 막대 = 시간 선택 */}
         <div className="mx-5 mb-5 rounded-[28px] border border-white/10 bg-white/[0.06] px-5 pb-3 pt-3">
           <p className="flex items-center gap-2 text-[17px] font-bold text-white/65"><Volume2 size={20} /> 시간대별 dB</p>
-          <div className="relative mt-1 flex h-[118px] items-end gap-3" role="radiogroup" aria-label="시간대">
+          <div data-guide="ic-hours" className="relative mt-1 flex h-[118px] items-end gap-3" role="radiogroup" aria-label="시간대">
             <span className="absolute left-0 right-0 border-t-2 border-dashed border-white/25" style={{ bottom: ((THRESHOLD - 28) / 35) * BAR }} />
             {hours.map((v, i) => (
               <button key={i} data-guide={`ic-hour-${i}`} role="radio" aria-checked={i === hourIdx} onClick={() => setHourIdx(i)} className="relative flex h-full flex-1 flex-col items-center justify-end gap-0.5 active:scale-95">

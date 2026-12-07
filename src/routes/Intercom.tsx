@@ -102,7 +102,7 @@ function IntercomScreen({ unit }: { unit: string }) {
       {/* 상단: 방 알약 내비 + 시계 */}
       <header className="absolute left-[156px] right-7 top-6 z-10 flex h-[68px] items-center justify-between">
         {tab === 'home' ? (
-          <motion.div {...rise(-3)} className="glass flex items-center gap-1 rounded-full border border-white/20 p-1.5" role="tablist" aria-label="방">
+          <motion.div {...rise(-3)} data-guide="room-tabs" className="glass flex items-center gap-1 rounded-full border border-white/20 p-1.5" role="tablist" aria-label="방">
             {ROOMS.map((r) => {
               const v = data[r][hourIdx];
               return (

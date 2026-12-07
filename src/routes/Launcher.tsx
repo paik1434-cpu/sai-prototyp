@@ -6,7 +6,7 @@ import { SaiMark } from '../components/SaiLogo';
 import { FACADE_SRC } from '../components/FacadeStage';
 import { UNIT_SRC } from '../components/UnitStage';
 import { LIVING_SRC } from '../components/GlassIntercomHome';
-import { CHAPTERS, HIGHLIGHTS, STEPS, prepareStep, stepPath, useGuide } from '../lib/guide';
+import { CHAPTERS, HIGHLIGHTS, STEPS, chSteps, prepareStep, useGuide } from '../lib/guide';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const rise = (i: number) => ({
@@ -23,10 +23,11 @@ const rise = (i: number) => ({
 export default function Launcher() {
   const nav = useNavigate();
   const g = useGuide();
-  const started = g.on && g.cur > 0;
+  const started = g.on && (g.chapter > 0 || g.cur !== 0);
+  const at = g.free ? chSteps(g.chapter).slice(-1)[0][1] : g.cur;
   const go = (k: number) => nav(prepareStep(k));
   // 지금 단계가 속한 이야기 카드 (카드 = 신호 · 윗집 알림 · 배려시간 · 말풍선)
-  const curCard = g.on && g.cur >= 0 ? HIGHLIGHTS.filter((h) => h <= g.cur).length - 1 : -1;
+  const curCard = g.on ? Math.max(0, HIGHLIGHTS.filter((h) => h <= at).length - 1) : -1;
 
   return (
     <div className="relative min-h-full overflow-hidden bg-[#07080d] text-white">
@@ -39,7 +40,7 @@ export default function Launcher() {
       <div className="relative mx-auto flex min-h-full max-w-[1320px] flex-col px-5 pb-6 pt-6 md:min-h-screen md:px-10">
         <motion.nav {...rise(0)} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-2.5 text-[20px] font-bold"><SaiMark size={34} animate={false} /> 사이</span>
-          <span className="hidden items-center gap-2 text-[15px] text-white/55 md:flex"><Hand size={16} /> 시연 시작을 누르면 누를 곳을 알려 드려요</span>
+          <span className="hidden items-center gap-2 text-[15px] text-white/55 md:flex"><Hand size={16} /> 시연 시작을 누르면 기능을 하나씩 설명해 드려요</span>
         </motion.nav>
 
         {/* 제목 + 하나뿐인 시작 버튼 */}
@@ -51,17 +52,17 @@ export default function Launcher() {
             쿵 소리가 난 밤, 얼굴 붉히지 않고 마음이 전해지는 이야기예요.
           </motion.p>
           <motion.div {...rise(3)} className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button onClick={() => (started ? nav(stepPath(g.cur)) : go(0))} data-sfx="open"
+            <button onClick={() => (started ? nav(CHAPTERS[g.chapter].path) : go(0))} data-sfx="open"
               className="group relative flex items-center gap-3 rounded-full bg-[#C9B8F5] py-4 pl-4 pr-8 text-[21px] font-bold text-[#0E0F11] transition hover:bg-[#D6C8FA] active:scale-[0.97]">
               <span className="g-pulse absolute inset-0 rounded-full border-2 border-[#C9B8F5]" />
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E0F11] text-[#C9B8F5]"><Play size={20} fill="currentColor" /></span>
-              {started ? `${g.cur + 1}/${STEPS.length} 이어서 보기` : '시연 시작'}
+              {started ? `${CHAPTERS[g.chapter].short} 이어서 보기` : '시연 시작'}
             </button>
             {started && (
               <button onClick={() => go(0)} className="rounded-full px-5 py-4 text-[17px] font-bold text-white/70 transition hover:bg-white/10 hover:text-white">처음부터</button>
             )}
           </motion.div>
-          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 약 4분 · 기능마다 설명이 떠요</motion.p>
+          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 기기마다 설명 → 자유롭게 둘러보기</motion.p>
         </header>
 
         {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}
@@ -106,10 +107,10 @@ function Bracket({ icon, tone, title, sub }: { icon: ReactNode; tone: string; ti
 }
 
 const ACTION: [ReactNode, string][] = [
-  [<BellRing size={17} />, '종을 눌러요'],
-  [<Check size={17} strokeWidth={3} />, '확인을 눌러요'],
-  [<Heart size={17} />, '시간 골라 함께하기'],
-  [<Hand size={17} />, '확인하면 퍼져요'],
+  [<BellRing size={17} />, '인터폰 · 쉿 신호'],
+  [<Check size={17} strokeWidth={3} />, '월패드 · 조용한 알림'],
+  [<Heart size={17} />, '키오스크 · 배려시간'],
+  [<Hand size={17} />, '키오스크 · 창문 말풍선'],
 ];
 
 function StepItem({ i, last, done, now, onClick }: { i: number; last: boolean; done: boolean; now: boolean; onClick: () => void }) {
