@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Building2, Check, ChevronsRight, Hand, House, Lock, RotateCcw, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Building2, Check, ChevronsRight, Hand, House, Lock, RotateCcw, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CHAPTERS, STEPS, chSteps, enterChapter, markSeen, prepareStep, replayChapter, setGuide, skipChapter, unsee, useGuide, type Step } from '../lib/guide';
@@ -27,12 +27,15 @@ export function GuideLayer() {
 
   // 장 카드: 기기에 처음 들어올 때 (날아 들어오는 영상이 끝난 뒤)
   const [card, setCard] = useState(false);
+  // 설명이 남아 있으면 장 카드에서 ‘설명 보며 / 자유롭게’를 고르게 해요 (고를 때까지 기다려요)
+  const [choose, setChoose] = useState(false);
   const shown = useRef<number>(-1);
+  const freeRef = useRef(g.free); freeRef.current = g.free;
   useEffect(() => {
     if (!g.on || !here || shown.current === g.chapter) return;
     shown.current = g.chapter;
     let hide = 0;
-    const show = () => { if (document.documentElement.dataset.intro === '1') { wait = window.setTimeout(show, 300); return; } setCard(true); hide = window.setTimeout(() => setCard(false), 2600); };
+    const show = () => { if (document.documentElement.dataset.intro === '1') { wait = window.setTimeout(show, 300); return; } const pick = !freeRef.current; setChoose(pick); setCard(true); if (!pick) hide = window.setTimeout(() => setCard(false), 2600); };
     let wait = window.setTimeout(show, 50);
     return () => { clearTimeout(wait); clearTimeout(hide); };
   }, [g.on, here, g.chapter]);
@@ -103,16 +106,16 @@ export function GuideLayer() {
       </AnimatePresence>
       <AnimatePresence>
         {tour && rect && ready && step && (
-          <Tip key={g.cur} r={rect} step={step} pos={pos} count={list.length} onNext={next} onPrev={prev} />
+          <Tip key={g.cur} r={rect} step={step} pos={pos} count={list.length} onNext={next} onPrev={prev} onFree={() => go(() => skipChapter(g.chapter))} />
         )}
       </AnimatePresence>
 
       {/* 장 카드 */}
       <AnimatePresence>
         {card && (
-          <motion.button key={g.chapter} onClick={() => setCard(false)} aria-label="안내 닫기"
+          <motion.div key={g.chapter} onClick={() => !choose && setCard(false)} aria-label={choose ? undefined : '안내 닫기'} role={choose ? 'dialog' : 'button'}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }}
-            className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#05060a]/88 text-white">
+            className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#05060a]/95 text-white">
             <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.1 }}
               className="num text-[18px] font-bold tracking-[0.2em] text-white/50">CHAPTER {g.chapter + 1} / {CHAPTERS.length}</motion.span>
             <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.2 }}
@@ -123,9 +126,17 @@ export function GuideLayer() {
               className="mt-4 flex items-center gap-2 text-[20px] font-bold text-white/75">
               <Scope s={ch.scope} /> {ch.sub} <span className="num text-white/45">· 기능 {list.length}가지</span>
             </motion.span>
-            <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.5, ease: 'linear' }}
-              className="mt-10 h-[3px] w-40 origin-left rounded-full bg-white/40" />
-          </motion.button>
+            {choose ? (
+              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease, delay: 0.6 }}
+                className="mt-12 flex flex-wrap items-stretch justify-center gap-4">
+                <ChoiceBtn primary icon={<BookOpen size={26} />} title="설명 보며 보기" sub={`기능 ${list.length}가지를 하나씩 알려 줘요`} onClick={() => setCard(false)} />
+                <ChoiceBtn icon={<Hand size={26} />} title="자유롭게 보기" sub="설명 없이 바로 눌러 봐요" onClick={() => { skipChapter(g.chapter); setCard(false); }} />
+              </motion.div>
+            ) : (
+              <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.5, ease: 'linear' }}
+                className="mt-10 h-[3px] w-40 origin-left rounded-full bg-white/40" />
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -141,6 +152,22 @@ export function GuideLayer() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* 자유롭게 보는 중: 잘 보이는 오른쪽 위에도 다음 단추 */}
+      {g.free && here && !card && (
+        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease, delay: 0.4 }}
+          className="fixed right-4 top-4 z-[65] flex items-center gap-2">
+          <span className="hidden rounded-full bg-[#11131c]/90 px-4 py-3 text-[15px] font-bold text-white/70 md:block">자유롭게 보는 중</span>
+          {g.last ? (
+            <Btn primary onClick={() => { setGuide(false); nav('/'); }} icon={<House size={18} />}>다 봤어요 · 홈으로</Btn>
+          ) : (
+            <button onClick={toNext} className="relative flex items-center gap-2 rounded-full bg-[#C9B8F5] px-6 py-3 text-[17px] font-bold text-[#0E0F11] transition active:scale-95">
+              <span className="g-pulse absolute inset-0 rounded-full border-2 border-[#C9B8F5]" />
+              다음 · {CHAPTERS[g.chapter + 1].short} <ArrowRight size={18} />
+            </button>
+          )}
+        </motion.div>
+      )}
 
       {/* 아래 바 */}
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease }}
@@ -213,8 +240,8 @@ function Btn({ children, icon, onClick, primary }: { children: ReactNode; icon: 
 }
 
 /** 설명 카드: 위쪽 공간이 넉넉하면 위, 아니면 아래, 둘 다 좁으면 안쪽 위. 내용은 진행 점 → 제목 → 본문 → 버튼 순으로 떠올라요 */
-const TIP_W = 380, TIP_H = 230;
-function Tip({ r, step, pos, count, onNext, onPrev }: { r: DOMRect; step: Step; pos: number; count: number; onNext: () => void; onPrev: () => void }) {
+const TIP_W = 380, TIP_H = 270;
+function Tip({ r, step, pos, count, onNext, onPrev, onFree }: { r: DOMRect; step: Step; pos: number; count: number; onNext: () => void; onPrev: () => void; onFree: () => void }) {
   const side = r.top > TIP_H + 24 ? 'above' : innerHeight - r.bottom > TIP_H + 24 + GUIDE_BAR_H ? 'below' : 'inside';
   const cx = r.x + r.width / 2;
   const left = Math.min(Math.max(cx - TIP_W / 2, 12), innerWidth - TIP_W - 12);
@@ -244,6 +271,21 @@ function Tip({ r, step, pos, count, onNext, onPrev }: { r: DOMRect; step: Step; 
           {last ? <>둘러보기 시작 <Hand size={18} /></> : <>다음 <ArrowRight size={18} /></>}
         </button>
       </motion.div>
+      {!last && (
+        <motion.button {...item(0.6)} onClick={onFree} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-[15px] font-bold text-[#0E0F11]/55 transition hover:bg-[#0E0F11]/[0.05] hover:text-[#0E0F11]">
+          <Hand size={16} /> 설명 그만 보고 자유롭게 보기
+        </motion.button>
+      )}
     </motion.div>
+  );
+}
+
+function ChoiceBtn({ icon, title, sub, onClick, primary }: { icon: ReactNode; title: string; sub: string; onClick: () => void; primary?: boolean }) {
+  return (
+    <button onClick={onClick} className={`flex w-[280px] flex-col items-start gap-3 rounded-[26px] p-6 text-left transition hover:-translate-y-1 active:scale-[0.97] ${primary ? 'bg-[#C9B8F5] text-[#0E0F11]' : 'border border-white/25 bg-white/[0.06] text-white hover:bg-white/10'}`}>
+      <span className={`flex h-12 w-12 items-center justify-center rounded-full ${primary ? 'bg-[#0E0F11] text-[#C9B8F5]' : 'bg-white/15'}`}>{icon}</span>
+      <span className="text-[24px] font-bold leading-tight">{title}</span>
+      <span className={`text-[16px] font-bold ${primary ? 'text-[#0E0F11]/65' : 'text-white/60'}`}>{sub}</span>
+    </button>
   );
 }
