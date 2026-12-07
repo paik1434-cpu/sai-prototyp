@@ -51,7 +51,7 @@ function KioskScreen() {
       {/* 영상을 미리 받아 두어 누르는 즉시 재생돼요 */}
       {!open && <video src={WINDOW_VIDEO} preload="auto" muted playsInline aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />}
       {/* 상단 바 */}
-      <header className={`kiosk-chrome glass-ink absolute left-10 ${open || sel ? "pointer-events-none opacity-0 -translate-y-6" : ""} transition-all duration-500 right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
+      <header data-guide="k-head" className={`kiosk-chrome glass-ink absolute left-10 ${open || sel ? "pointer-events-none opacity-0 -translate-y-6" : ""} transition-all duration-500 right-10 top-10 flex items-center justify-between rounded-[32px] border border-white/15 px-8 py-5`}>
         <div className="flex items-center gap-5">
           <SaiMark size={84} />
           <div>

@@ -61,7 +61,7 @@ export default function Launcher() {
               <button onClick={() => go(0)} className="rounded-full px-5 py-4 text-[17px] font-bold text-white/70 transition hover:bg-white/10 hover:text-white">처음부터</button>
             )}
           </motion.div>
-          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 약 3분 · 빛나는 곳만 누르면 돼요</motion.p>
+          <motion.p {...rise(3)} className="num mt-3 text-[15px] text-white/50">{CHAPTERS.length}장 · 기능 {STEPS.length}가지 · 약 4분 · 기능마다 설명이 떠요</motion.p>
         </header>
 
         {/* 4단계 이야기 줄: 위에는 어느 기기인지(개인/공용), 아래는 단계 카드 */}

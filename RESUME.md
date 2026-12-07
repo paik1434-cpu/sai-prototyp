@@ -153,3 +153,5 @@ C:\Users\paik1\OneDrive\바탕 화면\SAI_이어하기.md 파일을 처음부터
 - 단계 완료: doneIf(공유 상태) 또는 그 버튼 클릭(GuideLayer가 document click 캡처 → markClicked). 홈 카드 4장은 HIGHLIGHTS(신호·윗집·배려시간·말풍선).
 - 키오스크 첫 진입(세션 1회, ?fly=1 강제, 시연 시작 시 초기화): public/renders/fly_in.mp4 를 건물 사진과 같은 자리에 재생 → 끝나면 사진으로 이어짐. 재생 중 html[data-intro] 로 키오스크 UI 숨김, 장 카드는 영상 뒤에.
 - 영상 렌더: blender/fly_in.py (scenes_cy.blend Facade 씬, 땅·하늘 확장 + 이웃 건물 실루엣, 카메라 72프레임, GPU OptiX 24spp 64%) → encode.py 24fps.
+
+- (수정) 가이드를 '기능 설명 카드'로 변경: 단계마다 기능 이름·무엇이고 왜 있는지(desc)·해 볼 일. 설명만 하는 기능(gauge, kmap)은 '다음' 버튼. 바에 '건너뛰기'(skipStep이 결과를 대신 만들어 줌). 20단계. 시연 시작 → /show/intercom/702, /show/kiosk 로 가서 걷기 영상부터 나와요(키오스크는 걷기 → 하늘 영상 → 장 카드 → 안내).

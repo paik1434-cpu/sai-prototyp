@@ -134,7 +134,7 @@ export function GlassIntercomHome({ unit, room, setRoom, hourIdx, setHourIdx, mi
               <span className="absolute inset-0 mix-blend-color opacity-50" style={{ background: col }} />
             </>
           ) : <span className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(70% 80% at 20% 100%, ${col}55, transparent)` }} />}
-          <div className="relative shrink-0"><DbGauge db={dbs[room]} size={190} label={ROOM_LABEL[room]} /></div>
+          <div className="relative shrink-0" data-guide="gauge"><DbGauge db={dbs[room]} size={190} label={ROOM_LABEL[room]} /></div>
           <div className="relative min-w-0">
             <p className="text-[17px] font-bold text-white/60">방향</p>
             <p className="flex items-center gap-1.5 text-[22px] font-bold leading-tight text-peach"><Compass size={22} className="shrink-0" />{mode === 'upstairs' ? '우리 집 안' : DIRECTION[unit]}</p>

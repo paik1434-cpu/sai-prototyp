@@ -1,19 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BellRing, Building2, Check, House, Lock, RotateCcw, Users, X } from 'lucide-react';
+import { ArrowRight, BellRing, Building2, Check, ChevronsRight, House, Lock, Pointer, RotateCcw, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CHAPTERS, STEPS, markClicked, prepareStep, setGuide, stepPath, useGuide } from '../lib/guide';
+import { CHAPTERS, STEPS, markClicked, prepareStep, setGuide, skipStep, stepPath, useGuide, type Step } from '../lib/guide';
 
 export const GUIDE_BAR_H = 112;
 const ease = [0.22, 1, 0.36, 1] as const;
 const CH_ICON: ReactNode[] = [<House size={22} />, <BellRing size={22} />, <Building2 size={22} />];
-const CH_SUB = ['우리 집에 들린 소리 · 신호 · 민원', '아이콘만 뜨는 조용한 알림', '층 열기 · 함께 묻기 · 배려시간'];
 const chSteps = (c: number) => STEPS.map((s, i) => [s, i] as const).filter(([s]) => s.chapter === c);
 
 /**
- * 시연 가이드 레이어 (기기 화면 위에 겹쳐요).
- * - 누를 곳: 퍼지는 링 + 주변을 살짝 어둡게 + 번호 말풍선
- * - 아래 가이드 바: 4단계 진행, 지금 할 일 한 줄, 다음 기기로 자동 이동
+ * 기능 안내 레이어 (기기 화면 위에 겹쳐요). 처음 쓰는 사람에게 기능을 하나씩 설명해요.
+ * - 짚는 곳: 퍼지는 링 + 주변을 살짝 어둡게 + 설명 카드(기능 이름 · 무엇이고 왜 있는지 · 해 볼 일)
+ * - 아래 바: 장별 진행, 지금 기능, 건너뛰기, 다음 기기로 자동 이동
  * - 기기가 바뀔 때 2초 남짓 ‘장(章) 카드’로 어디서 무엇을 하는지 먼저 보여 줘요
  */
 export function GuideLayer() {
@@ -26,7 +25,7 @@ export function GuideLayer() {
 
   // 지금 단계의 버튼을 누르면 그 단계 끝 (상태로 판단하는 단계는 제외)
   useEffect(() => {
-    if (!g.on || !step || step.doneIf) return;
+    if (!g.on || !step || step.doneIf || step.next) return;
     const sel = step.doneOn ?? step.targets.map((t) => t[0]).join(',');
     const on = (e: Event) => { const t = e.target as Element | null; if (t?.closest?.(sel)) markClicked(step.key); };
     document.addEventListener('click', on, true);
@@ -60,6 +59,7 @@ export function GuideLayer() {
   useEffect(() => {
     if (!g.on || !here || !step) { setSpot(null); return; }
     const find = () => {
+      if (document.documentElement.dataset.intro === '1') { setSpot(null); return; } // 날아 들어오는 영상이 끝난 뒤에
       for (const [sel, label] of step.targets) {
         const el = document.querySelector(sel) as HTMLElement | null;
         const r = el?.getBoundingClientRect();
@@ -87,7 +87,7 @@ export function GuideLayer() {
             style={{ left: spot.r.x - 10, top: spot.r.y - 10, width: spot.r.width + 20, height: spot.r.height + 20 }}>
             <span className="absolute inset-0 rounded-[28px] border-[3px] border-[#C9B8F5]" style={{ outline: '200vmax solid rgb(4 5 9 / 0.5)' }} />
             <span className="g-pulse absolute inset-0 rounded-[28px] border-[3px] border-[#C9B8F5]" />
-            <Tip r={spot.r} n={g.cur + 1} label={spot.label} />
+            <Tip r={spot.r} n={g.cur + 1} total={STEPS.length} step={step!} label={spot.label} onNext={() => markClicked(step!.key)} />
           </motion.div>
       )}
 
@@ -105,7 +105,7 @@ export function GuideLayer() {
               className="mt-6 text-[44px] font-bold leading-tight">{CHAPTERS[chapter].device}</motion.span>
             <motion.span initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease, delay: 0.3 }}
               className="mt-4 flex items-center gap-2 text-[20px] font-bold text-white/75">
-              <Scope s={CHAPTERS[chapter].scope} /> {CH_SUB[chapter]} <span className="num text-white/45">· {chSteps(chapter).length}단계</span>
+              <Scope s={CHAPTERS[chapter].scope} /> {CHAPTERS[chapter].sub} <span className="num text-white/45">· {chSteps(chapter).length}단계</span>
             </motion.span>
             <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.1, ease: 'linear' }}
               className="mt-10 h-[3px] w-40 origin-left rounded-full bg-white/40" />
@@ -149,7 +149,7 @@ export function GuideLayer() {
                 ) : step ? (
                   <>
                     <p className="flex items-center gap-2 text-[15px] font-bold text-white/60"><Scope s={ch!.scope} />{ch!.device} <span className="num text-white/40">· {chSteps(step.chapter).findIndex(([, i]) => i === g.cur) + 1}/{chSteps(step.chapter).length}</span></p>
-                    <p className="truncate text-[22px] font-bold">{step.title} <span className="text-[#C9B8F5]">— {spot?.label ?? step.hint}</span></p>
+                    <p className="truncate text-[22px] font-bold">{step.title} <span className="text-[#C9B8F5]">— {spot?.label || step.hint}</span></p>
                   </>
                 ) : null}
               </motion.div>
@@ -167,7 +167,10 @@ export function GuideLayer() {
                 <span className="relative flex items-center gap-2">이동 <ArrowRight size={18} /></span>
               </button>
             ) : (
-              <Btn onClick={() => nav('/')} icon={<House size={18} />}>홈</Btn>
+              <>
+                {step && <Btn onClick={() => skipStep(g.cur)} icon={<ChevronsRight size={18} />}>건너뛰기</Btn>}
+                <Btn onClick={() => nav('/')} icon={<House size={18} />}>홈</Btn>
+              </>
             )}
             <button onClick={() => { setGuide(false); }} aria-label="안내 끄기" className="group relative flex h-11 w-11 items-center justify-center rounded-full text-white/55 transition hover:bg-white/10 hover:text-white">
               <X size={20} />
@@ -192,16 +195,33 @@ function Btn({ children, icon, onClick, primary }: { children: ReactNode; icon: 
   );
 }
 
-/** 누를 곳 옆 번호 말풍선: 화면 위쪽 공간이 넉넉하면 위, 아니면 아래 */
-function Tip({ r, n, label }: { r: DOMRect; n: number; label: string }) {
-  const above = r.top > 110;
+/** 짚는 곳 옆 설명 카드: 위쪽 공간이 넉넉하면 위, 아니면 아래, 둘 다 좁으면 안쪽 위. 화면 밖으로 나가지 않게 좌우를 맞춰요 */
+const TIP_W = 360, TIP_H = 210;
+function Tip({ r, n, total, step, label, onNext }: { r: DOMRect; n: number; total: number; step: Step; label: string; onNext: () => void }) {
+  const pos = r.top > TIP_H + 24 ? 'above' : innerHeight - r.bottom > TIP_H + 24 + GUIDE_BAR_H ? 'below' : 'inside';
+  const boxX = r.x - 10, cx = r.x + r.width / 2;
+  const left = Math.min(Math.max(cx - TIP_W / 2, 12), innerWidth - TIP_W - 12) - boxX;
+  const arrow = Math.min(Math.max(cx - boxX - left, 24), TIP_W - 24);
+  const vert = pos === 'above' ? { bottom: '100%', marginBottom: 14 } : pos === 'below' ? { top: '100%', marginTop: 14 } : { top: 18 };
   return (
-    <span className={`g-bob absolute left-1/2 flex w-max -translate-x-1/2 flex-col items-center ${above ? 'bottom-full mb-3' : 'top-full mt-3 flex-col-reverse'}`}>
-      <span className="flex items-center gap-2.5 whitespace-nowrap rounded-full bg-white py-2 pl-2 pr-5 text-[18px] font-bold text-[#0E0F11]">
-        <span className="num flex h-8 w-8 items-center justify-center rounded-full bg-[#C9B8F5] text-[15px]">{n}</span>{label}
+    <motion.span initial={{ opacity: 0, y: pos === 'above' ? 8 : -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease, delay: 0.1 }}
+      className="absolute block rounded-[22px] bg-white p-5 text-left text-[#0E0F11] shadow-[0_18px_50px_rgb(0_0_0/0.45)]" style={{ left, width: TIP_W, ...vert }}>
+      {pos !== 'inside' && <span className={`absolute h-3.5 w-3.5 -translate-x-1/2 rotate-45 bg-white ${pos === 'above' ? '-bottom-1.5' : '-top-1.5'}`} style={{ left: arrow }} />}
+      <span className="flex items-center gap-2.5">
+        <span className="num flex h-8 min-w-8 items-center justify-center rounded-full bg-[#C9B8F5] px-2 text-[15px] font-bold">{n}</span>
+        <span className="text-[20px] font-bold leading-tight">{step.title}</span>
+        <span className="num ml-auto text-[14px] font-bold text-[#0E0F11]/40">{n}/{total}</span>
       </span>
-      <span className={`h-3 w-3 rotate-45 bg-white ${above ? '-mt-1.5' : '-mb-1.5'}`} />
-    </span>
+      <span className="mt-2.5 block text-[16px] leading-[1.55] text-[#0E0F11]/75">{step.desc}</span>
+      {step.next ? (
+        <button onClick={onNext} className="pointer-events-auto mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#0E0F11] py-3 text-[17px] font-bold text-white transition active:scale-[0.97]">
+          다음 <ArrowRight size={18} />
+        </button>
+      ) : (
+        <span className="mt-3.5 flex items-center gap-2 rounded-xl bg-[#C9B8F5]/35 px-3.5 py-2.5 text-[16px] font-bold text-[#3b2f6b]">
+          <Pointer size={18} className="shrink-0 text-[#6b55c9]" /> {label}
+        </span>
+      )}
+    </motion.span>
   );
 }
-
